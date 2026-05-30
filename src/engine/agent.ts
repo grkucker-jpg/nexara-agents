@@ -8,8 +8,8 @@ const MAX_ITERATIONS = 10
 
 function createClient(): OpenAI {
   return new OpenAI({
-    apiKey: process.env.GEMINI_API_KEY ?? '',
-    baseURL: 'https://generativelanguage.googleapis.com/v1beta/openai/',
+    apiKey: process.env.GROQ_API_KEY ?? '',
+    baseURL: 'https://api.groq.com/openai/v1',
   })
 }
 
@@ -35,6 +35,10 @@ export async function runWorkflow(
 
   const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
     {
+      role: 'system',
+      content: 'You are a workflow executor. Follow the goal exactly. Use each tool only as many times as instructed. Once you have the result, return it immediately without calling any more tools.',
+    },
+    {
       role: 'user',
       content: `Goal: ${workflow.goal}\n\nInput:\n${JSON.stringify(workflow.input, null, 2)}`,
     },
@@ -42,7 +46,7 @@ export async function runWorkflow(
 
   for (let i = 0; i < MAX_ITERATIONS; i++) {
     const response = await openai.chat.completions.create({
-      model: 'gemini-2.0-flash',
+      model: 'llama-3.3-70b-versatile',
       messages,
       tools: tools.length > 0 ? tools : undefined,
     })

@@ -15,12 +15,7 @@ export async function runEmailTriage(input: EmailInput) {
   return runWorkflow(
     {
       name: 'email-triage',
-      goal: `Triage this email.
-Use transform to analyse it and return a JSON object with:
-- category: one of "support" | "sales" | "spam" | "internal"
-- priority: one of "high" | "medium" | "low"
-- summary: one sentence describing the email
-- action_items: array of strings listing any required actions (empty array if none)`,
+      goal: `Triage this email in ONE step. Call transform ONCE with the full email input and this exact instruction: "Return a JSON object with: category (one of: support, sales, spam, internal), priority (one of: high, medium, low), summary (one sentence), action_items (array of strings). Return only raw JSON, no explanation." Then return the JSON result you received. Do not call transform more than once.`,
       tools: ['transform'],
       input: input as unknown as Record<string, unknown>,
     },

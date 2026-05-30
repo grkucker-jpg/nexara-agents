@@ -9,8 +9,8 @@ interface TransformInput {
 
 function createClient(): OpenAI {
   return new OpenAI({
-    apiKey: process.env.GEMINI_API_KEY ?? '',
-    baseURL: 'https://generativelanguage.googleapis.com/v1beta/openai/',
+    apiKey: process.env.GROQ_API_KEY ?? '',
+    baseURL: 'https://api.groq.com/openai/v1',
   })
 }
 
@@ -34,7 +34,7 @@ export function createTransformTool(client?: OpenAI): Tool {
     async execute(rawInput: unknown) {
       const { input, instruction } = rawInput as TransformInput
       const response = await openai.chat.completions.create({
-        model: 'gemini-2.0-flash-lite',
+        model: 'llama-3.1-8b-instant',
         messages: [
           {
             role: 'user',

@@ -18,10 +18,10 @@ export async function runSlackNotifier(input: NotifierInput) {
   return runWorkflow(
     {
       name: 'slack-notifier',
-      goal: `Notify the team about this event on Slack.
-1. Use transform to format a clear, concise Slack message about the event. Keep it under 200 characters. Be friendly and specific.
-2. Use slack_send to post the message to channel "${channel}".
-3. Confirm the message was sent.`,
+      goal: `Notify the team in exactly 2 steps, then stop.
+Step 1: Call transform ONCE with the event input and instruction: "Write a short friendly Slack notification (under 200 chars) about this event. Return only the message text, no JSON."
+Step 2: Call slack_send ONCE with the message text from step 1 and channel "${channel}".
+After step 2, return "Message sent to ${channel}." Do not call any more tools.`,
       tools: ['transform', 'slack_send'],
       input: input as unknown as Record<string, unknown>,
     },
