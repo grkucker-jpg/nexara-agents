@@ -24,6 +24,8 @@
     + '#nx-email-box{display:none;margin-top:8px;gap:8px}'
     + '#nx-email-box.nx-show{display:flex}'
     + '#nx-email{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:9px 12px;color:#E2E8F0;font-size:13px;outline:none;font-family:inherit}'
+    + '#nx-powered{display:block;text-align:center;margin-top:10px;font-size:11px;color:#64748B;text-decoration:none}'
+    + '#nx-powered:hover{color:#A78BFA}'
   var style = document.createElement('style')
   style.textContent = css
   document.head.appendChild(style)
@@ -42,6 +44,7 @@
     + '  <div id="nx-row"><input id="nx-input" placeholder="Type your question..." /><button id="nx-send">Send</button></div>'
     + '  <span id="nx-email-link">✉ Leave your email for a human</span>'
     + '  <div id="nx-email-box"><input id="nx-email" type="email" placeholder="you@email.com" /><button id="nx-email-send" style="padding:0 14px;background:linear-gradient(135deg,#7C3AED,#4F46E5);border:none;border-radius:10px;color:#fff;font-weight:700;cursor:pointer">OK</button></div>'
+    + '  <a id="nx-powered" href="' + ORIGIN + '/demo" target="_blank" rel="noopener">⚡ Powered by Nexara</a>'
     + '</div>'
 
   document.body.appendChild(bubble)
