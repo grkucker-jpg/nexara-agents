@@ -7,6 +7,9 @@ import { runSlackNotifier } from './workflows/slack-notifier'
 import { addToWaitlist } from './waitlist'
 import { requireAuth, AuthedRequest } from './auth'
 import { saveRun, getRuns } from './runs'
+import { getBotByUser, upsertBot, getBotById } from './bots'
+import { saveLead, getLeadsByUser } from './leads'
+import { answer, ChatMessage } from './support-chat'
 
 const app = express()
 app.use(express.json())
@@ -23,6 +26,12 @@ app.use(express.static(path.join(__dirname, '../public')))
 app.get('/app', (_req, res) => res.sendFile(path.join(__dirname, '../public/app.html')))
 app.get('/login', (_req, res) => res.sendFile(path.join(__dirname, '../public/login.html')))
 app.get('/history', (_req, res) => res.sendFile(path.join(__dirname, '../public/history.html')))
+app.get('/dashboard', (_req, res) => res.sendFile(path.join(__dirname, '../public/dashboard.html')))
+app.get('/widget.js', (_req, res) => {
+  res.set('Access-Control-Allow-Origin', '*')
+  res.type('application/javascript')
+  res.sendFile(path.join(__dirname, '../public/widget.js'))
+})
 
 // Public config for the browser Supabase SDK (anon key is safe to expose).
 app.get('/api/config', (_req, res) => {
@@ -59,6 +68,84 @@ app.get('/api/history', requireAuth, async (req: AuthedRequest, res) => {
   try {
     const runs = await getRuns(req.userId!)
     res.json({ runs })
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
+  }
+})
+
+// Owner: read their bot config
+app.get('/api/bot', requireAuth, async (req: AuthedRequest, res) => {
+  try {
+    const bot = await getBotByUser(req.userId!)
+    res.json({ bot })
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
+  }
+})
+
+// Owner: save (create/update) their bot config
+app.put('/api/bot', requireAuth, async (req: AuthedRequest, res) => {
+  const { name, knowledge } = req.body ?? {}
+  if (typeof name !== 'string' || typeof knowledge !== 'string') {
+    return res.status(400).json({ error: 'name and knowledge are required' })
+  }
+  try {
+    const bot = await upsertBot(req.userId!, name.trim() || 'Support Bot', knowledge)
+    res.json({ bot })
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
+  }
+})
+
+// Owner: list captured leads
+app.get('/api/leads', requireAuth, async (req: AuthedRequest, res) => {
+  try {
+    const leads = await getLeadsByUser(req.userId!)
+    res.json({ leads })
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
+  }
+})
+
+// Public CORS helper for widget-facing endpoints
+function allowCors(res: import('express').Response) {
+  res.set('Access-Control-Allow-Origin', '*')
+  res.set('Access-Control-Allow-Headers', 'Content-Type')
+  res.set('Access-Control-Allow-Methods', 'POST, OPTIONS')
+}
+app.options('/api/chat', (_req, res) => { allowCors(res); res.sendStatus(204) })
+app.options('/api/lead', (_req, res) => { allowCors(res); res.sendStatus(204) })
+
+// Public: a site visitor asks the bot a question
+app.post('/api/chat', async (req, res) => {
+  allowCors(res)
+  const { botId, messages } = req.body ?? {}
+  if (!botId || !Array.isArray(messages) || messages.length === 0) {
+    return res.status(400).json({ error: 'botId and messages are required' })
+  }
+  try {
+    const bot = await getBotById(botId)
+    if (!bot) return res.status(404).json({ error: 'Bot not found' })
+    const reply = await answer(bot.name, bot.knowledge, messages as ChatMessage[])
+    res.json({ reply })
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
+  }
+})
+
+// Public: capture a visitor's email
+app.post('/api/lead', async (req, res) => {
+  allowCors(res)
+  const { botId, email, message } = req.body ?? {}
+  const emailOk = typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  if (!botId || !emailOk) {
+    return res.status(400).json({ error: 'botId and a valid email are required' })
+  }
+  try {
+    const bot = await getBotById(botId)
+    if (!bot) return res.status(404).json({ error: 'Bot not found' })
+    await saveLead(botId, email, typeof message === 'string' ? message : '')
+    res.json({ ok: true })
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
   }
