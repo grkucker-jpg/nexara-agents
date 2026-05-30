@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nexara — Sign in</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Inter',sans-serif;background:#060612;color:#E2E8F0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .blob{position:fixed;border-radius:50%;filter:blur(120px);opacity:.12;pointer-events:none}
+    .blob-1{width:600px;height:600px;background:#7C3AED;top:-150px;left:-150px}
+    .blob-2{width:500px;height:500px;background:#2563EB;bottom:-100px;right:-100px}
+    .card{position:relative;z-index:10;width:100%;max-width:400px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:36px;backdrop-filter:blur(12px)}
+    .logo{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:8px}
+    .logo-icon{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#7C3AED,#4F46E5);box-shadow:0 0 20px rgba(124,58,237,.4);display:flex;align-items:center;justify-content:center}
+    .logo-text{font-size:20px;font-weight:800;color:#fff}
+    .subtitle{text-align:center;color:#64748B;font-size:14px;margin-bottom:28px}
+    .tabs{display:flex;gap:8px;margin-bottom:24px}
+    .tab{flex:1;padding:10px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:1px solid rgba(255,255,255,.08);background:transparent;color:#64748B;transition:all .2s}
+    .tab.active{background:rgba(124,58,237,.15);border-color:rgba(167,139,250,.35);color:#A78BFA}
+    label{display:block;font-size:12px;font-weight:600;color:#94A3B8;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+    input{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px 14px;color:#E2E8F0;font-family:inherit;font-size:14px;outline:none;margin-bottom:16px;transition:border-color .2s}
+    input:focus{border-color:rgba(167,139,250,.5)}
+    .btn{width:100%;padding:13px;background:linear-gradient(135deg,#7C3AED,#4F46E5);box-shadow:0 0 24px rgba(124,58,237,.35);border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s}
+    .btn:hover:not(:disabled){box-shadow:0 0 40px rgba(124,58,237,.55)}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    .status{text-align:center;font-size:13px;margin-top:16px;min-height:18px}
+    .home-link{display:block;text-align:center;color:#64748B;font-size:13px;margin-top:20px;text-decoration:none}
+    .home-link:hover{color:#94A3B8}
+  </style>
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="card">
+    <div class="logo">
+      <div class="logo-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+      <span class="logo-text">Nexara</span>
+    </div>
+    <p class="subtitle">Sign in to run your AI agents</p>
+
+    <div class="tabs">
+      <button class="tab active" id="tab-login" onclick="setMode('login')">Log in</button>
+      <button class="tab" id="tab-signup" onclick="setMode('signup')">Sign up</button>
+    </div>
+
+    <form id="auth-form">
+      <label>Email</label>
+      <input type="email" id="email" required placeholder="you@company.com"/>
+      <label>Password</label>
+      <input type="password" id="password" required placeholder="••••••••" minlength="6"/>
+      <button type="submit" class="btn" id="submit-btn">Log in</button>
+    </form>
+    <p class="status" id="status"></p>
+    <a href="/" class="home-link">← Back to home</a>
+  </div>
+
+  <script>
+    let mode = 'login'
+    let supabase
+
+    async function init() {
+      const cfg = await fetch('/api/config').then(r => r.json())
+      supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey)
+      const { data } = await supabase.auth.getSession()
+      if (data.session) window.location.href = '/app'
+    }
+
+    function setMode(m) {
+      mode = m
+      document.getElementById('tab-login').classList.toggle('active', m === 'login')
+      document.getElementById('tab-signup').classList.toggle('active', m === 'signup')
+      document.getElementById('submit-btn').textContent = m === 'login' ? 'Log in' : 'Sign up'
+      document.getElementById('status').textContent = ''
+    }
+
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault()
+      const email = document.getElementById('email').value
+      const password = document.getElementById('password').value
+      const btn = document.getElementById('submit-btn')
+      const status = document.getElementById('status')
+      btn.disabled = true
+      status.style.color = '#64748B'
+      status.textContent = 'Please wait...'
+
+      try {
+        let result
+        if (mode === 'signup') {
+          result = await supabase.auth.signUp({ email, password })
+        } else {
+          result = await supabase.auth.signInWithPassword({ email, password })
+        }
+        if (result.error) {
+          status.style.color = '#F87171'
+          status.textContent = result.error.message
+        } else if (mode === 'signup' && !result.data.session) {
+          status.style.color = '#34D399'
+          status.textContent = 'Account created! You can now log in.'
+          setMode('login')
+        } else {
+          window.location.href = '/app'
+        }
+      } catch (err) {
+        status.style.color = '#F87171'
+        status.textContent = 'Something went wrong. Try again.'
+      } finally {
+        btn.disabled = false
+      }
+    })
+
+    init()
+  </script>
+</body>
+</html>
