@@ -1,9 +1,10 @@
 import StripeConstructor from 'stripe'
-import type { Stripe } from 'stripe/cjs/stripe.core.js'
 import 'dotenv/config'
 
-let cached: Stripe | null = null
-function client(): Stripe {
+type StripeClient = InstanceType<typeof StripeConstructor>
+
+let cached: StripeClient | null = null
+function client(): StripeClient {
   if (cached) return cached
   cached = new StripeConstructor(process.env.STRIPE_SECRET_KEY ?? '')
   return cached
@@ -34,6 +35,6 @@ export async function createPortalSession(customerId: string): Promise<string> {
   return session.url
 }
 
-export function verifyWebhook(rawBody: Buffer, signature: string): Stripe.Event {
+export function verifyWebhook(rawBody: Buffer, signature: string) {
   return client().webhooks.constructEvent(rawBody, signature, process.env.STRIPE_WEBHOOK_SECRET ?? '')
 }
