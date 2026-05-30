@@ -1,10 +1,11 @@
-import Stripe from 'stripe'
+import StripeConstructor from 'stripe'
+import type { Stripe } from 'stripe/cjs/stripe.core.js'
 import 'dotenv/config'
 
 let cached: Stripe | null = null
 function client(): Stripe {
   if (cached) return cached
-  cached = new Stripe(process.env.STRIPE_SECRET_KEY ?? '')
+  cached = new StripeConstructor(process.env.STRIPE_SECRET_KEY ?? '')
   return cached
 }
 
