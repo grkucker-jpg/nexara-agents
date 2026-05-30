@@ -1,4 +1,4 @@
-import Anthropic from '@anthropic-ai/sdk'
+import OpenAI from 'openai'
 import 'dotenv/config'
 import type { Workflow, RunResult } from './workflow'
 import { createContext } from './context'
@@ -6,24 +6,34 @@ import type { ToolRegistry } from '../tools/registry'
 
 const MAX_ITERATIONS = 10
 
+function createClient(): OpenAI {
+  return new OpenAI({
+    apiKey: process.env.GEMINI_API_KEY ?? '',
+    baseURL: 'https://generativelanguage.googleapis.com/v1beta/openai/',
+  })
+}
+
 export async function runWorkflow(
   workflow: Workflow,
   registry: ToolRegistry,
-  client?: Anthropic
+  client?: OpenAI
 ): Promise<RunResult> {
-  const anthropic = client ?? new Anthropic()
+  const openai = client ?? createClient()
   const ctx = createContext()
 
-  const tools: Anthropic.Tool[] = workflow.tools
+  const tools: OpenAI.Chat.ChatCompletionTool[] = workflow.tools
     .map(name => registry.get(name))
     .filter((t): t is NonNullable<typeof t> => t !== undefined)
     .map(tool => ({
-      name: tool.name,
-      description: tool.description,
-      input_schema: tool.inputSchema as any,
+      type: 'function' as const,
+      function: {
+        name: tool.name,
+        description: tool.description,
+        parameters: tool.inputSchema,
+      },
     }))
 
-  const messages: Anthropic.MessageParam[] = [
+  const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
     {
       role: 'user',
       content: `Goal: ${workflow.goal}\n\nInput:\n${JSON.stringify(workflow.input, null, 2)}`,
@@ -31,59 +41,50 @@ export async function runWorkflow(
   ]
 
   for (let i = 0; i < MAX_ITERATIONS; i++) {
-    const response = await anthropic.messages.create({
-      model: 'claude-sonnet-4-6',
-      max_tokens: 4096,
-      tools,
+    const response = await openai.chat.completions.create({
+      model: 'gemini-2.0-flash',
       messages,
+      tools: tools.length > 0 ? tools : undefined,
     })
 
-    const toolUseBlocks = response.content.filter(
-      (b): b is Anthropic.ToolUseBlock => b.type === 'tool_use'
-    )
+    const message = response.choices[0].message
+    const finishReason = response.choices[0].finish_reason
 
-    if (response.stop_reason === 'end_turn' || toolUseBlocks.length === 0) {
-      const textBlock = response.content.find(b => b.type === 'text')
+    if (finishReason === 'stop' || !message.tool_calls?.length) {
       return {
-        output: textBlock?.type === 'text' ? textBlock.text : '',
+        output: message.content ?? '',
         context: ctx,
       }
     }
 
-    messages.push({ role: 'assistant', content: response.content })
+    messages.push(message)
 
-    const toolResults: Anthropic.ToolResultBlockParam[] = []
-    for (const block of toolUseBlocks) {
-      console.log(`[tool:call] ${block.name}`, JSON.stringify(block.input))
-      const tool = registry.get(block.name)
+    for (const toolCall of message.tool_calls) {
+      if (toolCall.type !== 'function') continue
+      console.log(`[tool:call] ${toolCall.function.name}`, toolCall.function.arguments)
+      const tool = registry.get(toolCall.function.name)
+
+      let content: string
       if (!tool) {
-        toolResults.push({
-          type: 'tool_result',
-          tool_use_id: block.id,
-          is_error: true,
-          content: `Unknown tool: ${block.name}`,
-        })
-        continue
+        content = JSON.stringify({ error: `Unknown tool: ${toolCall.function.name}` })
+      } else {
+        try {
+          let input: unknown
+          try { input = JSON.parse(toolCall.function.arguments) } catch { input = {} }
+          const result = await tool.execute(input, ctx)
+          content = JSON.stringify(result)
+          console.log(`[tool:result] ${toolCall.function.name}`, content)
+        } catch (err) {
+          content = JSON.stringify({ error: err instanceof Error ? err.message : 'Unknown error' })
+        }
       }
-      try {
-        const result = await tool.execute(block.input, ctx)
-        console.log(`[tool:result] ${block.name}`, JSON.stringify(result))
-        toolResults.push({
-          type: 'tool_result',
-          tool_use_id: block.id,
-          content: JSON.stringify(result),
-        })
-      } catch (err) {
-        toolResults.push({
-          type: 'tool_result',
-          tool_use_id: block.id,
-          is_error: true,
-          content: err instanceof Error ? err.message : 'Unknown error',
-        })
-      }
-    }
 
-    messages.push({ role: 'user', content: toolResults })
+      messages.push({
+        role: 'tool',
+        tool_call_id: toolCall.id,
+        content,
+      })
+    }
   }
 
   throw new Error(`Workflow exceeded max iterations (${MAX_ITERATIONS})`)

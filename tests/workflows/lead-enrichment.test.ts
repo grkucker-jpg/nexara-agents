@@ -2,9 +2,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { runLeadEnrichment } from '../../src/workflows/lead-enrichment'
 
 const mockCreate = vi.fn()
-vi.mock('@anthropic-ai/sdk', () => ({
+vi.mock('openai', () => ({
   default: vi.fn().mockImplementation(() => ({
-    messages: { create: mockCreate },
+    chat: { completions: { create: mockCreate } },
   })),
 }))
 
@@ -15,63 +15,50 @@ beforeEach(() => {
 
 describe('lead enrichment workflow', () => {
   it('enriches a lead by fetching company data and transforming it', async () => {
-    // Agent loop call 1: Claude requests http_get
+    // Agent loop call 1: Gemini requests http_get
     mockCreate.mockResolvedValueOnce({
-      stop_reason: 'tool_use',
-      content: [
-        {
-          type: 'tool_use',
-          id: 'tu_1',
-          name: 'http_get',
-          input: { url: 'https://autocomplete.clearbit.com/v1/companies/suggest?query=Acme' },
+      choices: [{
+        finish_reason: 'tool_calls',
+        message: {
+          content: null,
+          tool_calls: [{
+            id: 'call_1', type: 'function',
+            function: { name: 'http_get', arguments: '{"url":"https://autocomplete.clearbit.com/v1/companies/suggest?query=Acme"}' },
+          }],
         },
-      ],
+      }],
     })
 
-    // Agent loop call 2: Claude requests transform (after seeing http_get result)
+    // Agent loop call 2: Gemini requests transform
     mockCreate.mockResolvedValueOnce({
-      stop_reason: 'tool_use',
-      content: [
-        {
-          type: 'tool_use',
-          id: 'tu_2',
-          name: 'transform',
-          input: {
-            input: [{ name: 'Acme Corp', domain: 'acme.com' }],
-            instruction: 'Extract domain, industry, and description',
-          },
+      choices: [{
+        finish_reason: 'tool_calls',
+        message: {
+          content: null,
+          tool_calls: [{
+            id: 'call_2', type: 'function',
+            function: { name: 'transform', arguments: '{"input":[{"name":"Acme Corp","domain":"acme.com"}],"instruction":"Extract domain, industry, and description"}' },
+          }],
         },
-      ],
+      }],
     })
 
-    // Transform tool's internal Claude call (claude-haiku)
+    // Transform tool internal Gemini call (gemini-2.0-flash-lite)
     mockCreate.mockResolvedValueOnce({
-      content: [{ type: 'text', text: '{"domain":"acme.com","industry":"SaaS","description":"Acme builds B2B software"}' }],
+      choices: [{ message: { content: '{"domain":"acme.com","industry":"SaaS","description":"Acme builds B2B software"}' } }],
     })
 
-    // Agent loop call 3: Claude responds with final enriched result
+    // Agent loop call 3: end result
     mockCreate.mockResolvedValueOnce({
-      stop_reason: 'end_turn',
-      content: [
-        {
-          type: 'text',
-          text: '{"name":"Jane","email":"jane@acme.com","company":"Acme","domain":"acme.com","industry":"SaaS","description":"Acme builds B2B software"}',
-        },
-      ],
+      choices: [{ finish_reason: 'stop', message: { content: '{"name":"Jane","email":"jane@acme.com","company":"Acme","domain":"acme.com","industry":"SaaS","description":"Acme builds B2B software"}', tool_calls: null } }],
     })
 
-    // Mock fetch for the http_get Clearbit call
     vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce({
       ok: true,
       text: async () => JSON.stringify([{ name: 'Acme Corp', domain: 'acme.com' }]),
     }))
 
-    const result = await runLeadEnrichment({
-      name: 'Jane',
-      email: 'jane@acme.com',
-      company: 'Acme',
-    })
-
+    const result = await runLeadEnrichment({ name: 'Jane', email: 'jane@acme.com', company: 'Acme' })
     expect(result.output).toContain('acme.com')
     expect(result.output).toContain('SaaS')
   })

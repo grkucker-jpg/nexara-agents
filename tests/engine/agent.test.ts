@@ -5,9 +5,9 @@ import type { Workflow } from '../../src/engine/workflow'
 
 const mockCreate = vi.fn()
 
-vi.mock('@anthropic-ai/sdk', () => ({
+vi.mock('openai', () => ({
   default: vi.fn().mockImplementation(() => ({
-    messages: { create: mockCreate },
+    chat: { completions: { create: mockCreate } },
   })),
 }))
 
@@ -16,10 +16,9 @@ beforeEach(() => {
 })
 
 describe('runWorkflow', () => {
-  it('returns output when Claude responds with end_turn immediately', async () => {
+  it('returns output when Gemini responds with stop immediately', async () => {
     mockCreate.mockResolvedValueOnce({
-      stop_reason: 'end_turn',
-      content: [{ type: 'text', text: 'All done.' }],
+      choices: [{ finish_reason: 'stop', message: { content: 'All done.', tool_calls: null } }],
     })
 
     const workflow: Workflow = {
@@ -34,17 +33,23 @@ describe('runWorkflow', () => {
     expect(mockCreate).toHaveBeenCalledTimes(1)
   })
 
-  it('executes a tool call and feeds result back to Claude', async () => {
+  it('executes a tool call and feeds result back', async () => {
     mockCreate
       .mockResolvedValueOnce({
-        stop_reason: 'tool_use',
-        content: [
-          { type: 'tool_use', id: 'tu_1', name: 'echo', input: { value: 42 } },
-        ],
+        choices: [{
+          finish_reason: 'tool_calls',
+          message: {
+            content: null,
+            tool_calls: [{
+              id: 'call_1',
+              type: 'function',
+              function: { name: 'echo', arguments: '{"value":42}' },
+            }],
+          },
+        }],
       })
       .mockResolvedValueOnce({
-        stop_reason: 'end_turn',
-        content: [{ type: 'text', text: 'Got 42' }],
+        choices: [{ finish_reason: 'stop', message: { content: 'Got 42', tool_calls: null } }],
       })
 
     const registry = new ToolRegistry()
@@ -67,17 +72,23 @@ describe('runWorkflow', () => {
     expect(mockCreate).toHaveBeenCalledTimes(2)
   })
 
-  it('returns error result for unknown tool without crashing', async () => {
+  it('handles unknown tool without crashing', async () => {
     mockCreate
       .mockResolvedValueOnce({
-        stop_reason: 'tool_use',
-        content: [
-          { type: 'tool_use', id: 'tu_2', name: 'nonexistent', input: {} },
-        ],
+        choices: [{
+          finish_reason: 'tool_calls',
+          message: {
+            content: null,
+            tool_calls: [{
+              id: 'call_2',
+              type: 'function',
+              function: { name: 'nonexistent', arguments: '{}' },
+            }],
+          },
+        }],
       })
       .mockResolvedValueOnce({
-        stop_reason: 'end_turn',
-        content: [{ type: 'text', text: 'Handled error' }],
+        choices: [{ finish_reason: 'stop', message: { content: 'Handled error', tool_calls: null } }],
       })
 
     const result = await runWorkflow(
@@ -89,8 +100,17 @@ describe('runWorkflow', () => {
 
   it('throws after exceeding max iterations', async () => {
     mockCreate.mockResolvedValue({
-      stop_reason: 'tool_use',
-      content: [{ type: 'tool_use', id: 'tu_loop', name: 'noop', input: {} }],
+      choices: [{
+        finish_reason: 'tool_calls',
+        message: {
+          content: null,
+          tool_calls: [{
+            id: 'call_loop',
+            type: 'function',
+            function: { name: 'noop', arguments: '{}' },
+          }],
+        },
+      }],
     })
 
     const registry = new ToolRegistry()

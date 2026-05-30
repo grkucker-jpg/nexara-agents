@@ -1,4 +1,4 @@
-import Anthropic from '@anthropic-ai/sdk'
+import OpenAI from 'openai'
 import 'dotenv/config'
 import type { Tool } from '../engine/workflow'
 
@@ -7,8 +7,15 @@ interface TransformInput {
   instruction: string
 }
 
-export function createTransformTool(client?: Anthropic): Tool {
-  const anthropic = client ?? new Anthropic()
+function createClient(): OpenAI {
+  return new OpenAI({
+    apiKey: process.env.GEMINI_API_KEY ?? '',
+    baseURL: 'https://generativelanguage.googleapis.com/v1beta/openai/',
+  })
+}
+
+export function createTransformTool(client?: OpenAI): Tool {
+  const openai = client ?? createClient()
   return {
     name: 'transform',
     description:
@@ -26,9 +33,8 @@ export function createTransformTool(client?: Anthropic): Tool {
     },
     async execute(rawInput: unknown) {
       const { input, instruction } = rawInput as TransformInput
-      const response = await anthropic.messages.create({
-        model: 'claude-haiku-4-5',
-        max_tokens: 1024,
+      const response = await openai.chat.completions.create({
+        model: 'gemini-2.0-flash-lite',
         messages: [
           {
             role: 'user',
@@ -36,8 +42,7 @@ export function createTransformTool(client?: Anthropic): Tool {
           },
         ],
       })
-      const textBlock = response.content.find(b => b.type === 'text')
-      const text = textBlock?.type === 'text' ? textBlock.text : ''
+      const text = response.choices[0].message.content ?? ''
       try {
         return JSON.parse(text)
       } catch {
