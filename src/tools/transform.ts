@@ -1,21 +1,15 @@
 import OpenAI from 'openai'
 import 'dotenv/config'
 import type { Tool } from '../engine/workflow'
+import { createGroqClient } from '../groq'
 
 interface TransformInput {
   input: unknown
   instruction: string
 }
 
-function createClient(): OpenAI {
-  return new OpenAI({
-    apiKey: process.env.GROQ_API_KEY ?? '',
-    baseURL: 'https://api.groq.com/openai/v1',
-  })
-}
-
 export function createTransformTool(client?: OpenAI): Tool {
-  const openai = client ?? createClient()
+  const openai = client ?? createGroqClient()
   return {
     name: 'transform',
     description:

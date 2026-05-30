@@ -3,22 +3,16 @@ import 'dotenv/config'
 import type { Workflow, RunResult } from './workflow'
 import { createContext } from './context'
 import type { ToolRegistry } from '../tools/registry'
+import { createGroqClient } from '../groq'
 
 const MAX_ITERATIONS = 10
-
-function createClient(): OpenAI {
-  return new OpenAI({
-    apiKey: process.env.GROQ_API_KEY ?? '',
-    baseURL: 'https://api.groq.com/openai/v1',
-  })
-}
 
 export async function runWorkflow(
   workflow: Workflow,
   registry: ToolRegistry,
   client?: OpenAI
 ): Promise<RunResult> {
-  const openai = client ?? createClient()
+  const openai = client ?? createGroqClient()
   const ctx = createContext()
 
   const tools: OpenAI.Chat.ChatCompletionTool[] = workflow.tools
