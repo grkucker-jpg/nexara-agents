@@ -36,6 +36,17 @@
     .lead .ts{color:#64748B;font-size:12px;white-space:nowrap}
     .empty{color:#64748B;font-size:13px;padding:8px 0}
     .muted{color:#475569;font-size:12px;margin-top:6px}
+    .install-guide{margin-top:20px;border-top:1px solid rgba(255,255,255,.06);padding-top:16px}
+    .guide-title{font-size:12px;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+    .install-guide details{border:1px solid rgba(255,255,255,.08);border-radius:10px;margin-bottom:8px;overflow:hidden;background:rgba(255,255,255,.02)}
+    .install-guide summary{padding:11px 14px;cursor:pointer;font-size:14px;font-weight:600;color:#E2E8F0;list-style:none;user-select:none}
+    .install-guide summary::-webkit-details-marker{display:none}
+    .install-guide summary::before{content:'+';color:#A78BFA;font-weight:700;margin-right:10px;display:inline-block;width:10px}
+    .install-guide details[open] summary::before{content:'\2212'}
+    .install-guide details[open] summary{border-bottom:1px solid rgba(255,255,255,.06)}
+    .install-guide ol{margin:12px 16px 14px 34px;color:#94A3B8;font-size:13px;line-height:1.7}
+    .install-guide ol b{color:#CBD5E1}
+    .install-guide code{background:rgba(0,0,0,.4);padding:1px 6px;border-radius:5px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#A78BFA}
   </style>
 </head>
 <body>
@@ -64,9 +75,37 @@
 
     <div class="card">
       <h2>2. Install on your website</h2>
-      <p class="muted" style="margin-bottom:10px">Paste this one line right before the &lt;/body&gt; tag of your site:</p>
+      <p class="muted" style="margin-bottom:10px">Copy this snippet, then follow the steps for your website platform below. No coding needed — it's the same as adding Google Analytics.</p>
       <div class="snippet" id="snippet">Save your bot first to get your snippet.</div>
       <button class="copy-btn" id="copy-btn">Copy snippet</button>
+
+      <div class="install-guide">
+        <p class="guide-title">Where to paste it</p>
+        <details>
+          <summary>WordPress</summary>
+          <ol><li>Install a plugin like <b>WPCode</b> or <b>Insert Headers and Footers</b></li><li>Open its settings → <b>Footer</b> (or "Body") section</li><li>Paste the snippet and save</li></ol>
+        </details>
+        <details>
+          <summary>Shopify</summary>
+          <ol><li>Go to <b>Online Store → Themes</b></li><li>Click <b>⋯ → Edit code</b></li><li>Open <b>theme.liquid</b>, paste the snippet right before <code>&lt;/body&gt;</code>, save</li></ol>
+        </details>
+        <details>
+          <summary>Wix</summary>
+          <ol><li>Go to <b>Settings → Custom Code</b></li><li>Click <b>+ Add Custom Code</b></li><li>Paste the snippet, set "Place Code in" to <b>Body - end</b>, apply to <b>All pages</b></li></ol>
+        </details>
+        <details>
+          <summary>Squarespace</summary>
+          <ol><li>Go to <b>Settings → Advanced → Code Injection</b></li><li>Paste the snippet into the <b>Footer</b> box, save</li></ol>
+        </details>
+        <details>
+          <summary>Webflow</summary>
+          <ol><li>Go to <b>Project Settings → Custom Code</b></li><li>Paste the snippet into the <b>Footer Code</b> box, save &amp; publish</li></ol>
+        </details>
+        <details>
+          <summary>Custom / hand-coded site</summary>
+          <ol><li>Open your main HTML file (or layout template)</li><li>Paste the snippet right before the closing <code>&lt;/body&gt;</code> tag</li></ol>
+        </details>
+      </div>
     </div>
 
     <div class="card">
