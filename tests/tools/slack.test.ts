@@ -37,4 +37,16 @@ describe('slack_send tool', () => {
       tool.execute({ channel: '#bad', text: 'test' }, createContext())
     ).rejects.toThrow('channel_not_found')
   })
+
+  it('throws when SLACK_BOT_TOKEN is not set', async () => {
+    const saved = process.env.SLACK_BOT_TOKEN
+    delete process.env.SLACK_BOT_TOKEN
+
+    const tool = createSlackTool()
+    await expect(
+      tool.execute({ channel: '#alerts', text: 'test' }, createContext())
+    ).rejects.toThrow('SLACK_BOT_TOKEN not set')
+
+    process.env.SLACK_BOT_TOKEN = saved
+  })
 })
