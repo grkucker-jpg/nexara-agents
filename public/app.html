@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Nexara — Live Agent Demo</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -213,7 +214,12 @@
       </svg>
     </div>
     <span class="logo-text">Nexara</span>
-    <span class="badge">Live Demo</span>
+    <span class="badge">Agents</span>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:16px">
+      <a href="/history" style="color:#94A3B8;font-size:13px;text-decoration:none">History</a>
+      <span id="user-email" style="color:#64748B;font-size:13px"></span>
+      <button id="logout-btn" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#CBD5E1;font-size:13px;padding:6px 14px;border-radius:8px;cursor:pointer">Log out</button>
+    </div>
   </nav>
 
   <main>
@@ -297,6 +303,22 @@
 
   <script>
     let currentTab = 'email-triage'
+    let supabase = null
+    let accessToken = null
+
+    async function initAuth() {
+      const cfg = await fetch('/api/config').then(r => r.json())
+      supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey)
+      const { data } = await supabase.auth.getSession()
+      if (!data.session) { window.location.href = '/login'; return }
+      accessToken = data.session.access_token
+      document.getElementById('user-email').textContent = data.session.user.email
+      document.getElementById('logout-btn').addEventListener('click', async () => {
+        await supabase.auth.signOut()
+        window.location.href = '/login'
+      })
+    }
+    initAuth()
 
     function switchTab(name, el) {
       currentTab = name
@@ -341,9 +363,13 @@
       try {
         const res = await fetch('/api/run', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + accessToken,
+          },
           body: JSON.stringify({ workflow, input: getInput(workflow) }),
         })
+        if (res.status === 401) { window.location.href = '/login'; return }
         const data = await res.json()
 
         resultDot.className = 'result-dot'
