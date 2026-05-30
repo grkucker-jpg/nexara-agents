@@ -76,7 +76,7 @@
       const cfg = await fetch('/api/config').then(r => r.json())
       sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey)
       const { data } = await sb.auth.getSession()
-      if (data.session) window.location.href = '/app'
+      if (data.session) window.location.href = '/dashboard'
     }
 
     document.getElementById('google-btn').addEventListener('click', async () => {
@@ -84,7 +84,7 @@
       if (!sb) { status.style.color = '#F87171'; status.textContent = 'Still loading, try again in a second.'; return }
       const { error } = await sb.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: window.location.origin + '/app' },
+        options: { redirectTo: window.location.origin + '/dashboard' },
       })
       if (error) { status.style.color = '#F87171'; status.textContent = error.message }
     })
@@ -122,7 +122,7 @@
           status.textContent = 'Account created! You can now log in.'
           setMode('login')
         } else {
-          window.location.href = '/app'
+          window.location.href = '/dashboard'
         }
       } catch (err) {
         status.style.color = '#F87171'
