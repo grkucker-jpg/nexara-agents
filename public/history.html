@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nexara — Run History</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Inter',sans-serif;background:#060612;color:#E2E8F0;min-height:100vh}
+    .blob{position:fixed;border-radius:50%;filter:blur(120px);opacity:.1;pointer-events:none}
+    .blob-1{width:600px;height:600px;background:#7C3AED;top:-200px;left:-150px}
+    nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(6,6,18,.85);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.06);padding:0 24px;height:60px;display:flex;align-items:center;gap:10px}
+    .logo-icon{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#7C3AED,#4F46E5);display:flex;align-items:center;justify-content:center}
+    .logo-text{font-size:18px;font-weight:800;color:#fff}
+    main{max-width:900px;margin:0 auto;padding:100px 24px 60px}
+    h1{font-size:32px;font-weight:900;margin-bottom:8px;letter-spacing:-1px}
+    .sub{color:#64748B;margin-bottom:32px}
+    .run{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:20px;margin-bottom:14px}
+    .run-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .wf{font-weight:700;color:#A78BFA;font-size:14px;text-transform:capitalize}
+    .ts{color:#64748B;font-size:12px}
+    .row{font-size:13px;color:#94A3B8;margin-bottom:6px}
+    .k{color:#64748B;text-transform:uppercase;font-size:11px;letter-spacing:.5px}
+    pre{font-family:'JetBrains Mono',monospace;font-size:12px;color:#CBD5E1;white-space:pre-wrap;word-break:break-word;background:rgba(0,0,0,.3);padding:12px;border-radius:8px;margin-top:8px}
+    .empty{text-align:center;color:#64748B;padding:60px 20px}
+    .empty a{color:#A78BFA;text-decoration:none}
+    .navlink{color:#94A3B8;font-size:13px;text-decoration:none;margin-left:auto}
+  </style>
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <nav>
+    <div class="logo-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+    <span class="logo-text">Nexara</span>
+    <a href="/app" class="navlink">← Back to agents</a>
+  </nav>
+  <main>
+    <h1>Run History</h1>
+    <p class="sub">Every agent run saved to your account.</p>
+    <div id="list"></div>
+  </main>
+
+  <script>
+    async function init() {
+      const cfg = await fetch('/api/config').then(r => r.json())
+      const supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey)
+      const { data } = await supabase.auth.getSession()
+      if (!data.session) { window.location.href = '/login'; return }
+
+      const res = await fetch('/api/history', {
+        headers: { 'Authorization': 'Bearer ' + data.session.access_token },
+      })
+      if (res.status === 401) { window.location.href = '/login'; return }
+      const { runs } = await res.json()
+      const list = document.getElementById('list')
+
+      if (!runs || runs.length === 0) {
+        list.innerHTML = '<div class="empty">No runs yet. <a href="/app">Run your first agent →</a></div>'
+        return
+      }
+
+      list.innerHTML = runs.map(r => `
+        <div class="run">
+          <div class="run-head">
+            <span class="wf">${r.workflow.replace('-', ' ')}</span>
+            <span class="ts">${new Date(r.created_at).toLocaleString()}</span>
+          </div>
+          <div class="row"><span class="k">Input</span></div>
+          <pre>${escapeHtml(JSON.stringify(r.input, null, 2))}</pre>
+          <div class="row" style="margin-top:8px"><span class="k">Result</span></div>
+          <pre>${escapeHtml(r.output)}</pre>
+        </div>
+      `).join('')
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    }
+
+    init()
+  </script>
+</body>
+</html>
