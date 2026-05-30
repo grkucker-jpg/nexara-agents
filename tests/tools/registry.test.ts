@@ -1,11 +1,13 @@
 import { describe, it, expect } from 'vitest'
+import type { Tool } from '../../src/engine/workflow'
+import type { Context } from '../../src/engine/context'
 import { ToolRegistry } from '../../src/tools/registry'
 
-const mockTool = {
+const mockTool: Tool = {
   name: 'echo',
   description: 'Echoes input',
   inputSchema: { type: 'object' },
-  execute: async (input: unknown) => input,
+  execute: async (input: unknown, _ctx: Context) => input,
 }
 
 describe('ToolRegistry', () => {
