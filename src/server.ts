@@ -10,6 +10,13 @@ import { saveRun, getRuns } from './runs'
 
 const app = express()
 app.use(express.json())
+
+// Inline SVG favicon (the Nexara lightning bolt) so browsers stop 404ing on /favicon.ico.
+const FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#7C3AED"/><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="white"/></svg>'
+app.get('/favicon.ico', (_req, res) => {
+  res.type('image/svg+xml').send(FAVICON)
+})
+
 app.use(express.static(path.join(__dirname, '../public')))
 
 // Pages
