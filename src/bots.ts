@@ -4,12 +4,13 @@ export interface Bot {
   id: string
   name: string
   knowledge: string
+  user_id: string
 }
 
 export async function getBotByUser(userId: string): Promise<Bot | null> {
   const { data, error } = await getSupabaseAdmin()
     .from('bots')
-    .select('id, name, knowledge')
+    .select('id, name, knowledge, user_id')
     .eq('user_id', userId)
     .single()
   if (error) {
@@ -22,7 +23,7 @@ export async function getBotByUser(userId: string): Promise<Bot | null> {
 export async function getBotById(botId: string): Promise<Bot | null> {
   const { data, error } = await getSupabaseAdmin()
     .from('bots')
-    .select('id, name, knowledge')
+    .select('id, name, knowledge, user_id')
     .eq('id', botId)
     .single()
   if (error) {
@@ -36,7 +37,7 @@ export async function upsertBot(userId: string, name: string, knowledge: string)
   const { data, error } = await getSupabaseAdmin()
     .from('bots')
     .upsert({ user_id: userId, name, knowledge }, { onConflict: 'user_id' })
-    .select('id, name, knowledge')
+    .select('id, name, knowledge, user_id')
     .single()
   if (error) throw new Error(error.message)
   return data as Bot
