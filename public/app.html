@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nexara — Live Agent Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #060612;
+      color: #E2E8F0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Aurora blobs */
+    .blob {
+      position: fixed; border-radius: 50%;
+      filter: blur(120px); opacity: 0.12; pointer-events: none;
+      animation: drift 20s ease-in-out infinite;
+    }
+    .blob-1 { width: 600px; height: 600px; background: #7C3AED; top: -150px; left: -150px; }
+    .blob-2 { width: 500px; height: 500px; background: #2563EB; bottom: -100px; right: -100px; animation-delay: 8s; }
+    @keyframes drift {
+      0%,100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-30px) scale(1.05); }
+    }
+
+    /* Grid bg */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* Nav */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(6,6,18,0.85); backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 0 24px; height: 60px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .logo-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: linear-gradient(135deg, #7C3AED, #4F46E5);
+      box-shadow: 0 0 20px rgba(124,58,237,0.4);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .logo-text { font-size: 18px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+    .badge {
+      margin-left: 10px;
+      background: rgba(124,58,237,0.15);
+      border: 1px solid rgba(167,139,250,0.25);
+      color: #A78BFA; font-size: 11px; font-weight: 600;
+      padding: 3px 10px; border-radius: 999px;
+      letter-spacing: 0.5px; text-transform: uppercase;
+    }
+
+    /* Main */
+    main {
+      max-width: 860px; margin: 0 auto;
+      padding: 100px 24px 60px;
+    }
+
+    h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 900; line-height: 1.05;
+      letter-spacing: -1px; margin-bottom: 12px;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #A78BFA 0%, #60A5FA 50%, #34D399 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .subtitle {
+      color: #64748B; font-size: 16px; margin-bottom: 48px; line-height: 1.6;
+    }
+
+    /* Card */
+    .card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px; padding: 32px;
+      backdrop-filter: blur(12px);
+    }
+
+    /* Workflow tabs */
+    .tabs {
+      display: flex; gap: 8px; margin-bottom: 28px; flex-wrap: wrap;
+    }
+    .tab {
+      padding: 8px 18px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      cursor: pointer; border: 1px solid rgba(255,255,255,0.08);
+      background: transparent; color: #64748B;
+      transition: all 0.2s;
+    }
+    .tab:hover { color: #CBD5E1; border-color: rgba(255,255,255,0.15); }
+    .tab.active {
+      background: rgba(124,58,237,0.15);
+      border-color: rgba(167,139,250,0.35);
+      color: #A78BFA;
+    }
+
+    /* Form */
+    .form-group { margin-bottom: 18px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #94A3B8; margin-bottom: 6px; letter-spacing: 0.5px; text-transform: uppercase; }
+    input, textarea {
+      width: 100%; background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px; padding: 11px 14px;
+      color: #E2E8F0; font-family: 'Inter', sans-serif; font-size: 14px;
+      outline: none; transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus { border-color: rgba(167,139,250,0.5); background: rgba(255,255,255,0.07); }
+    textarea { resize: vertical; min-height: 80px; }
+    input::placeholder, textarea::placeholder { color: #334155; }
+
+    /* Panel display */
+    .panels { display: none; }
+    .panels.active { display: block; }
+
+    /* Run button */
+    .btn-run {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, #7C3AED, #4F46E5);
+      box-shadow: 0 0 24px rgba(124,58,237,0.35);
+      border: none; border-radius: 12px;
+      color: #fff; font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s;
+      margin-top: 8px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-run:hover:not(:disabled) { box-shadow: 0 0 40px rgba(124,58,237,0.55); transform: translateY(-1px); }
+    .btn-run:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* Spinner */
+    .spinner {
+      width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin 0.7s linear infinite; display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Result */
+    .result-box {
+      margin-top: 24px;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px; overflow: hidden;
+      display: none;
+    }
+    .result-box.visible { display: block; }
+    .result-header {
+      padding: 12px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 600; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .result-dot { width: 7px; height: 7px; border-radius: 50%; background: #34D399; }
+    .result-dot.error { background: #EF4444; }
+    .result-content { padding: 18px; }
+
+    /* JSON pretty print */
+    .json-output {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 13px; line-height: 1.7; color: #E2E8F0;
+      white-space: pre-wrap; word-break: break-word;
+    }
+
+    /* Field pills for structured results */
+    .result-fields { display: flex; flex-direction: column; gap: 10px; }
+    .field-row { display: flex; gap: 12px; align-items: flex-start; }
+    .field-key {
+      font-size: 11px; font-weight: 700; color: #7C3AED;
+      text-transform: uppercase; letter-spacing: 0.5px;
+      min-width: 100px; padding-top: 2px;
+    }
+    .field-val { font-size: 14px; color: #CBD5E1; flex: 1; line-height: 1.5; }
+    .pill {
+      display: inline-block; padding: 2px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; margin-right: 6px; margin-bottom: 4px;
+    }
+    .pill-support { background: rgba(96,165,250,0.15); color: #60A5FA; border: 1px solid rgba(96,165,250,0.25); }
+    .pill-sales   { background: rgba(52,211,153,0.15); color: #34D399; border: 1px solid rgba(52,211,153,0.25); }
+    .pill-spam    { background: rgba(239,68,68,0.15);  color: #F87171; border: 1px solid rgba(239,68,68,0.25); }
+    .pill-internal{ background: rgba(167,139,250,0.15);color: #A78BFA; border: 1px solid rgba(167,139,250,0.25); }
+    .pill-high    { background: rgba(239,68,68,0.15);  color: #F87171; border: 1px solid rgba(239,68,68,0.25); }
+    .pill-medium  { background: rgba(245,158,11,0.15); color: #FCD34D; border: 1px solid rgba(245,158,11,0.25); }
+    .pill-low     { background: rgba(52,211,153,0.15); color: #34D399; border: 1px solid rgba(52,211,153,0.25); }
+
+    .action-item {
+      display: flex; align-items: flex-start; gap: 8px;
+      font-size: 13px; color: #94A3B8; padding: 4px 0;
+    }
+    .action-item::before { content: '→'; color: #7C3AED; flex-shrink: 0; }
+
+    .error-msg { color: #F87171; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <nav>
+    <div class="logo-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
+        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+      </svg>
+    </div>
+    <span class="logo-text">Nexara</span>
+    <span class="badge">Live Demo</span>
+  </nav>
+
+  <main>
+    <h1>Try the AI Agents<br/><span class="gradient-text">Live</span></h1>
+    <p class="subtitle">Pick a workflow, fill in the inputs, and watch Nexara's AI agents get to work in real time.</p>
+
+    <div class="card">
+      <!-- Workflow tabs -->
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('email-triage', this)">Email Triage</button>
+        <button class="tab" onclick="switchTab('lead-enrichment', this)">Lead Enrichment</button>
+        <button class="tab" onclick="switchTab('slack-notifier', this)">Slack Notifier</button>
+      </div>
+
+      <!-- Email Triage -->
+      <div class="panels active" id="panel-email-triage">
+        <div class="form-group">
+          <label>Subject</label>
+          <input type="text" id="et-subject" placeholder="e.g. My account is broken" value="Can't log in to my account"/>
+        </div>
+        <div class="form-group">
+          <label>Body</label>
+          <textarea id="et-body" placeholder="Email body...">Hi, I've been trying to log in for the past hour but keep getting an error message. This is urgent, I have a meeting in 30 minutes.</textarea>
+        </div>
+        <div class="form-group">
+          <label>From</label>
+          <input type="text" id="et-from" placeholder="sender@example.com" value="sarah@bigcorp.com"/>
+        </div>
+        <button class="btn-run" onclick="run('email-triage')">
+          <div class="spinner" id="spinner-email-triage"></div>
+          <span id="btn-text-email-triage">Run Email Triage</span>
+        </button>
+      </div>
+
+      <!-- Lead Enrichment -->
+      <div class="panels" id="panel-lead-enrichment">
+        <div class="form-group">
+          <label>Name</label>
+          <input type="text" id="le-name" placeholder="Full name" value="Alex Chen"/>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="text" id="le-email" placeholder="email@company.com" value="alex@notion.so"/>
+        </div>
+        <div class="form-group">
+          <label>Company</label>
+          <input type="text" id="le-company" placeholder="Company name" value="Notion"/>
+        </div>
+        <button class="btn-run" onclick="run('lead-enrichment')">
+          <div class="spinner" id="spinner-lead-enrichment"></div>
+          <span id="btn-text-lead-enrichment">Run Lead Enrichment</span>
+        </button>
+      </div>
+
+      <!-- Slack Notifier -->
+      <div class="panels" id="panel-slack-notifier">
+        <div class="form-group">
+          <label>Event Type</label>
+          <input type="text" id="sn-event" placeholder="e.g. new_signup" value="new_signup"/>
+        </div>
+        <div class="form-group">
+          <label>Event Data (JSON)</label>
+          <textarea id="sn-data" placeholder='{"email": "user@example.com"}'>{"email": "user@example.com", "plan": "Pro", "source": "landing_page"}</textarea>
+        </div>
+        <button class="btn-run" onclick="run('slack-notifier')">
+          <div class="spinner" id="spinner-slack-notifier"></div>
+          <span id="btn-text-slack-notifier">Run Slack Notifier</span>
+        </button>
+      </div>
+
+      <!-- Result -->
+      <div class="result-box" id="result-box">
+        <div class="result-header">
+          <div class="result-dot" id="result-dot"></div>
+          <span id="result-label">Result</span>
+        </div>
+        <div class="result-content" id="result-content"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let currentTab = 'email-triage'
+
+    function switchTab(name, el) {
+      currentTab = name
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'))
+      el.classList.add('active')
+      document.querySelectorAll('.panels').forEach(p => p.classList.remove('active'))
+      document.getElementById('panel-' + name).classList.add('active')
+      document.getElementById('result-box').classList.remove('visible')
+    }
+
+    function getInput(workflow) {
+      if (workflow === 'email-triage') return {
+        subject: document.getElementById('et-subject').value,
+        body: document.getElementById('et-body').value,
+        from: document.getElementById('et-from').value,
+      }
+      if (workflow === 'lead-enrichment') return {
+        name: document.getElementById('le-name').value,
+        email: document.getElementById('le-email').value,
+        company: document.getElementById('le-company').value,
+      }
+      if (workflow === 'slack-notifier') {
+        let data = {}
+        try { data = JSON.parse(document.getElementById('sn-data').value) } catch {}
+        return { event_type: document.getElementById('sn-event').value, data }
+      }
+    }
+
+    async function run(workflow) {
+      const spinner = document.getElementById('spinner-' + workflow)
+      const btnText = document.getElementById('btn-text-' + workflow)
+      const resultBox = document.getElementById('result-box')
+      const resultContent = document.getElementById('result-content')
+      const resultDot = document.getElementById('result-dot')
+      const resultLabel = document.getElementById('result-label')
+
+      spinner.style.display = 'block'
+      btnText.textContent = 'Running...'
+      document.querySelectorAll('.btn-run').forEach(b => b.disabled = true)
+      resultBox.classList.remove('visible')
+
+      try {
+        const res = await fetch('/api/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ workflow, input: getInput(workflow) }),
+        })
+        const data = await res.json()
+
+        resultDot.className = 'result-dot'
+        if (data.error) {
+          resultLabel.textContent = 'Error'
+          resultDot.classList.add('error')
+          resultContent.innerHTML = `<div class="error-msg">${data.error}</div>`
+        } else {
+          resultLabel.textContent = 'Result'
+          resultContent.innerHTML = renderResult(workflow, data.output)
+        }
+        resultBox.classList.add('visible')
+      } catch (err) {
+        resultDot.className = 'result-dot error'
+        resultLabel.textContent = 'Error'
+        resultContent.innerHTML = `<div class="error-msg">Request failed: ${err.message}</div>`
+        resultBox.classList.add('visible')
+      } finally {
+        spinner.style.display = 'none'
+        btnText.textContent = getBtnLabel(workflow)
+        document.querySelectorAll('.btn-run').forEach(b => b.disabled = false)
+      }
+    }
+
+    function getBtnLabel(w) {
+      return { 'email-triage': 'Run Email Triage', 'lead-enrichment': 'Run Lead Enrichment', 'slack-notifier': 'Run Slack Notifier' }[w]
+    }
+
+    function renderResult(workflow, output) {
+      let parsed = null
+      try {
+        const clean = output.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim()
+        parsed = JSON.parse(clean)
+      } catch {}
+
+      if (workflow === 'email-triage' && parsed) {
+        const cat = parsed.category || ''
+        const pri = parsed.priority || ''
+        const items = Array.isArray(parsed.action_items) ? parsed.action_items : []
+        return `<div class="result-fields">
+          <div class="field-row"><div class="field-key">Category</div><div class="field-val"><span class="pill pill-${cat}">${cat}</span></div></div>
+          <div class="field-row"><div class="field-key">Priority</div><div class="field-val"><span class="pill pill-${pri}">${pri}</span></div></div>
+          <div class="field-row"><div class="field-key">Summary</div><div class="field-val">${parsed.summary || ''}</div></div>
+          ${items.length ? `<div class="field-row"><div class="field-key">Actions</div><div class="field-val">${items.map(a => `<div class="action-item">${typeof a === 'string' ? a : a.description || JSON.stringify(a)}</div>`).join('')}</div></div>` : ''}
+        </div>`
+      }
+
+      if (workflow === 'lead-enrichment' && parsed) {
+        const fields = ['name','email','company','domain','industry','description']
+        return `<div class="result-fields">${fields.filter(f => parsed[f]).map(f =>
+          `<div class="field-row"><div class="field-key">${f}</div><div class="field-val">${parsed[f]}</div></div>`
+        ).join('')}</div>`
+      }
+
+      if (parsed) {
+        return `<pre class="json-output">${JSON.stringify(parsed, null, 2)}</pre>`
+      }
+      return `<pre class="json-output">${output}</pre>`
+    }
+  </script>
+</body>
+</html>

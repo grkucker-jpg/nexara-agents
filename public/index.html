@@ -1,408 +1,661 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Nexara — Live Agent Demo</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexara — AI Automation That Actually Works</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Inter', sans-serif;
-      background: #060612;
-      color: #E2E8F0;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
+    * { font-family: 'Inter', sans-serif; }
+    body { background-color: #060612; color: #E2E8F0; overflow-x: hidden; }
 
-    /* Aurora blobs */
-    .blob {
-      position: fixed; border-radius: 50%;
-      filter: blur(120px); opacity: 0.12; pointer-events: none;
-      animation: drift 20s ease-in-out infinite;
+    .aurora-blob {
+      position: absolute; border-radius: 50%;
+      filter: blur(120px); opacity: 0.13;
+      animation: aurora 20s ease-in-out infinite;
     }
-    .blob-1 { width: 600px; height: 600px; background: #7C3AED; top: -150px; left: -150px; }
-    .blob-2 { width: 500px; height: 500px; background: #2563EB; bottom: -100px; right: -100px; animation-delay: 8s; }
-    @keyframes drift {
+    @keyframes aurora {
       0%,100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-30px) scale(1.05); }
+      33%      { transform: translateY(-30px) scale(1.05); }
+      66%      { transform: translateY(20px) scale(0.97); }
     }
 
-    /* Grid bg */
-    body::before {
-      content: '';
-      position: fixed; inset: 0; pointer-events: none;
-      background-image:
-        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
-      background-size: 60px 60px;
-    }
-
-    /* Nav */
-    nav {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
-      background: rgba(6,6,18,0.85); backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      padding: 0 24px; height: 60px;
-      display: flex; align-items: center; gap: 10px;
-    }
-    .logo-icon {
-      width: 32px; height: 32px; border-radius: 8px;
-      background: linear-gradient(135deg, #7C3AED, #4F46E5);
-      box-shadow: 0 0 20px rgba(124,58,237,0.4);
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .logo-text { font-size: 18px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
-    .badge {
-      margin-left: 10px;
-      background: rgba(124,58,237,0.15);
-      border: 1px solid rgba(167,139,250,0.25);
-      color: #A78BFA; font-size: 11px; font-weight: 600;
-      padding: 3px 10px; border-radius: 999px;
-      letter-spacing: 0.5px; text-transform: uppercase;
-    }
-
-    /* Main */
-    main {
-      max-width: 860px; margin: 0 auto;
-      padding: 100px 24px 60px;
-    }
-
-    h1 {
-      font-size: clamp(32px, 5vw, 52px);
-      font-weight: 900; line-height: 1.05;
-      letter-spacing: -1px; margin-bottom: 12px;
-    }
     .gradient-text {
-      background: linear-gradient(135deg, #A78BFA 0%, #60A5FA 50%, #34D399 100%);
+      background: linear-gradient(135deg, #A78BFA 0%, #60A5FA 45%, #34D399 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
     }
-    .subtitle {
-      color: #64748B; font-size: 16px; margin-bottom: 48px; line-height: 1.6;
-    }
 
-    /* Card */
-    .card {
+    .glass {
       background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 20px; padding: 32px;
       backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: all 0.25s ease;
+    }
+    .glass:hover {
+      background: rgba(255,255,255,0.07);
+      border-color: rgba(167,139,250,0.25);
+      transform: translateY(-2px);
     }
 
-    /* Workflow tabs */
-    .tabs {
-      display: flex; gap: 8px; margin-bottom: 28px; flex-wrap: wrap;
-    }
-    .tab {
-      padding: 8px 18px; border-radius: 10px; font-size: 13px; font-weight: 600;
-      cursor: pointer; border: 1px solid rgba(255,255,255,0.08);
-      background: transparent; color: #64748B;
-      transition: all 0.2s;
-    }
-    .tab:hover { color: #CBD5E1; border-color: rgba(255,255,255,0.15); }
-    .tab.active {
-      background: rgba(124,58,237,0.15);
-      border-color: rgba(167,139,250,0.35);
-      color: #A78BFA;
-    }
-
-    /* Form */
-    .form-group { margin-bottom: 18px; }
-    label { display: block; font-size: 12px; font-weight: 600; color: #94A3B8; margin-bottom: 6px; letter-spacing: 0.5px; text-transform: uppercase; }
-    input, textarea {
-      width: 100%; background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 10px; padding: 11px 14px;
-      color: #E2E8F0; font-family: 'Inter', sans-serif; font-size: 14px;
-      outline: none; transition: border-color 0.2s;
-    }
-    input:focus, textarea:focus { border-color: rgba(167,139,250,0.5); background: rgba(255,255,255,0.07); }
-    textarea { resize: vertical; min-height: 80px; }
-    input::placeholder, textarea::placeholder { color: #334155; }
-
-    /* Panel display */
-    .panels { display: none; }
-    .panels.active { display: block; }
-
-    /* Run button */
-    .btn-run {
-      width: 100%; padding: 14px;
+    .btn-primary {
       background: linear-gradient(135deg, #7C3AED, #4F46E5);
       box-shadow: 0 0 24px rgba(124,58,237,0.35);
-      border: none; border-radius: 12px;
-      color: #fff; font-size: 15px; font-weight: 700;
-      cursor: pointer; transition: all 0.2s;
-      margin-top: 8px;
-      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: all 0.2s ease;
     }
-    .btn-run:hover:not(:disabled) { box-shadow: 0 0 40px rgba(124,58,237,0.55); transform: translateY(-1px); }
-    .btn-run:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-
-    /* Spinner */
-    .spinner {
-      width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3);
-      border-top-color: #fff; border-radius: 50%;
-      animation: spin 0.7s linear infinite; display: none;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* Result */
-    .result-box {
-      margin-top: 24px;
-      background: rgba(0,0,0,0.3);
-      border: 1px solid rgba(255,255,255,0.07);
-      border-radius: 14px; overflow: hidden;
-      display: none;
-    }
-    .result-box.visible { display: block; }
-    .result-header {
-      padding: 12px 18px;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      display: flex; align-items: center; gap: 8px;
-      font-size: 12px; font-weight: 600; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px;
-    }
-    .result-dot { width: 7px; height: 7px; border-radius: 50%; background: #34D399; }
-    .result-dot.error { background: #EF4444; }
-    .result-content { padding: 18px; }
-
-    /* JSON pretty print */
-    .json-output {
-      font-family: 'JetBrains Mono', 'Fira Code', monospace;
-      font-size: 13px; line-height: 1.7; color: #E2E8F0;
-      white-space: pre-wrap; word-break: break-word;
+    .btn-primary:hover {
+      box-shadow: 0 0 40px rgba(124,58,237,0.55);
+      transform: translateY(-1px);
     }
 
-    /* Field pills for structured results */
-    .result-fields { display: flex; flex-direction: column; gap: 10px; }
-    .field-row { display: flex; gap: 12px; align-items: flex-start; }
-    .field-key {
-      font-size: 11px; font-weight: 700; color: #7C3AED;
-      text-transform: uppercase; letter-spacing: 0.5px;
-      min-width: 100px; padding-top: 2px;
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 60px 60px;
     }
-    .field-val { font-size: 14px; color: #CBD5E1; flex: 1; line-height: 1.5; }
-    .pill {
-      display: inline-block; padding: 2px 10px; border-radius: 999px;
-      font-size: 12px; font-weight: 600; margin-right: 6px; margin-bottom: 4px;
+    .dot-pattern {
+      background-image: radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
     }
-    .pill-support { background: rgba(96,165,250,0.15); color: #60A5FA; border: 1px solid rgba(96,165,250,0.25); }
-    .pill-sales   { background: rgba(52,211,153,0.15); color: #34D399; border: 1px solid rgba(52,211,153,0.25); }
-    .pill-spam    { background: rgba(239,68,68,0.15);  color: #F87171; border: 1px solid rgba(239,68,68,0.25); }
-    .pill-internal{ background: rgba(167,139,250,0.15);color: #A78BFA; border: 1px solid rgba(167,139,250,0.25); }
-    .pill-high    { background: rgba(239,68,68,0.15);  color: #F87171; border: 1px solid rgba(239,68,68,0.25); }
-    .pill-medium  { background: rgba(245,158,11,0.15); color: #FCD34D; border: 1px solid rgba(245,158,11,0.25); }
-    .pill-low     { background: rgba(52,211,153,0.15); color: #34D399; border: 1px solid rgba(52,211,153,0.25); }
 
-    .action-item {
-      display: flex; align-items: flex-start; gap: 8px;
-      font-size: 13px; color: #94A3B8; padding: 4px 0;
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
     }
-    .action-item::before { content: '→'; color: #7C3AED; flex-shrink: 0; }
+    .fade-up { animation: fade-up 0.7s ease forwards; }
+    .d1 { animation-delay: 0.1s; opacity: 0; }
+    .d2 { animation-delay: 0.2s; opacity: 0; }
+    .d3 { animation-delay: 0.3s; opacity: 0; }
+    .d4 { animation-delay: 0.4s; opacity: 0; }
+    .d5 { animation-delay: 0.5s; opacity: 0; }
 
-    .error-msg { color: #F87171; font-size: 14px; }
+    .nav-blur {
+      background: rgba(6,6,18,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .stat-text {
+      background: linear-gradient(135deg, #A78BFA, #60A5FA);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    .pricing-popular {
+      background: linear-gradient(135deg, rgba(124,58,237,0.14), rgba(79,70,229,0.08));
+      border: 1px solid rgba(167,139,250,0.35);
+      box-shadow: 0 0 48px rgba(124,58,237,0.12);
+    }
+
+    .icon-wrap {
+      transition: all 0.25s ease;
+    }
+    .glass:hover .icon-wrap {
+      box-shadow: 0 0 20px rgba(167,139,250,0.3);
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #060612; }
+    ::-webkit-scrollbar-thumb { background: #7C3AED; border-radius: 3px; }
+
+    @keyframes pulse-dot {
+      0%,100% { opacity: 1; } 50% { opacity: 0.4; }
+    }
+    .pulse-dot { animation: pulse-dot 1.8s ease-in-out infinite; }
+
+    @keyframes flow-line {
+      0%   { stroke-dashoffset: 100; }
+      100% { stroke-dashoffset: 0; }
+    }
   </style>
 </head>
-<body>
-  <div class="blob blob-1"></div>
-  <div class="blob blob-2"></div>
+<body class="antialiased">
 
-  <nav>
-    <div class="logo-icon">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
-        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
-      </svg>
+<!-- ── NAVBAR ── -->
+<nav class="nav-blur fixed top-0 left-0 right-0 z-50">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg btn-primary flex items-center justify-center flex-shrink-0">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="white" stroke-width="0"/>
+        </svg>
+      </div>
+      <span class="font-extrabold text-lg text-white tracking-tight">Nexara</span>
     </div>
-    <span class="logo-text">Nexara</span>
-    <span class="badge">Live Demo</span>
-  </nav>
 
-  <main>
-    <h1>Try the AI Agents<br/><span class="gradient-text">Live</span></h1>
-    <p class="subtitle">Pick a workflow, fill in the inputs, and watch Nexara's AI agents get to work in real time.</p>
+    <div class="hidden md:flex items-center gap-7">
+      <a href="#features"     class="text-sm text-slate-400 hover:text-white transition-colors cursor-pointer">Features</a>
+      <a href="#how-it-works" class="text-sm text-slate-400 hover:text-white transition-colors cursor-pointer">How it works</a>
+      <a href="#pricing"      class="text-sm text-slate-400 hover:text-white transition-colors cursor-pointer">Pricing</a>
+      <a href="#testimonials" class="text-sm text-slate-400 hover:text-white transition-colors cursor-pointer">Customers</a>
+    </div>
 
-    <div class="card">
-      <!-- Workflow tabs -->
-      <div class="tabs">
-        <button class="tab active" onclick="switchTab('email-triage', this)">Email Triage</button>
-        <button class="tab" onclick="switchTab('lead-enrichment', this)">Lead Enrichment</button>
-        <button class="tab" onclick="switchTab('slack-notifier', this)">Slack Notifier</button>
-      </div>
+    <div class="flex items-center gap-3">
+      <a href="#" class="hidden md:block text-sm text-slate-400 hover:text-white transition-colors cursor-pointer">Sign in</a>
+      <a href="/app" target="_blank" class="btn-primary text-sm text-white font-semibold px-5 py-2.5 rounded-lg cursor-pointer">Start free</a>
+    </div>
+  </div>
+</nav>
 
-      <!-- Email Triage -->
-      <div class="panels active" id="panel-email-triage">
-        <div class="form-group">
-          <label>Subject</label>
-          <input type="text" id="et-subject" placeholder="e.g. My account is broken" value="Can't log in to my account"/>
-        </div>
-        <div class="form-group">
-          <label>Body</label>
-          <textarea id="et-body" placeholder="Email body...">Hi, I've been trying to log in for the past hour but keep getting an error message. This is urgent, I have a meeting in 30 minutes.</textarea>
-        </div>
-        <div class="form-group">
-          <label>From</label>
-          <input type="text" id="et-from" placeholder="sender@example.com" value="sarah@bigcorp.com"/>
-        </div>
-        <button class="btn-run" onclick="run('email-triage')">
-          <div class="spinner" id="spinner-email-triage"></div>
-          <span id="btn-text-email-triage">Run Email Triage</span>
-        </button>
-      </div>
+<!-- ── HERO ── -->
+<section class="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
+  <div class="absolute inset-0 grid-bg"></div>
+  <div class="aurora-blob w-[650px] h-[650px] bg-violet-600 -top-32 -left-48"></div>
+  <div class="aurora-blob w-[550px] h-[550px] bg-blue-700 -bottom-20 -right-32" style="animation-delay:8s"></div>
+  <div class="aurora-blob w-[400px] h-[400px] bg-emerald-700 bottom-24 left-1/3" style="animation-delay:15s"></div>
 
-      <!-- Lead Enrichment -->
-      <div class="panels" id="panel-lead-enrichment">
-        <div class="form-group">
-          <label>Name</label>
-          <input type="text" id="le-name" placeholder="Full name" value="Alex Chen"/>
-        </div>
-        <div class="form-group">
-          <label>Email</label>
-          <input type="text" id="le-email" placeholder="email@company.com" value="alex@notion.so"/>
-        </div>
-        <div class="form-group">
-          <label>Company</label>
-          <input type="text" id="le-company" placeholder="Company name" value="Notion"/>
-        </div>
-        <button class="btn-run" onclick="run('lead-enrichment')">
-          <div class="spinner" id="spinner-lead-enrichment"></div>
-          <span id="btn-text-lead-enrichment">Run Lead Enrichment</span>
-        </button>
-      </div>
+  <div class="relative z-10 max-w-5xl mx-auto px-6 text-center">
+    <!-- Badge -->
+    <div class="fade-up inline-flex items-center gap-2 bg-violet-500/10 border border-violet-500/20 rounded-full px-4 py-1.5 mb-8">
+      <span class="w-1.5 h-1.5 rounded-full bg-violet-400 pulse-dot"></span>
+      <span class="text-xs font-medium text-violet-300">Powered by GPT-4o &amp; Claude — deploy your first agent in 5 min</span>
+    </div>
 
-      <!-- Slack Notifier -->
-      <div class="panels" id="panel-slack-notifier">
-        <div class="form-group">
-          <label>Event Type</label>
-          <input type="text" id="sn-event" placeholder="e.g. new_signup" value="new_signup"/>
-        </div>
-        <div class="form-group">
-          <label>Event Data (JSON)</label>
-          <textarea id="sn-data" placeholder='{"email": "user@example.com"}'>{"email": "user@example.com", "plan": "Pro", "source": "landing_page"}</textarea>
-        </div>
-        <button class="btn-run" onclick="run('slack-notifier')">
-          <div class="spinner" id="spinner-slack-notifier"></div>
-          <span id="btn-text-slack-notifier">Run Slack Notifier</span>
-        </button>
-      </div>
+    <!-- Headline -->
+    <h1 class="fade-up d1 text-5xl md:text-7xl font-black tracking-tight leading-[1.05] mb-6">
+      AI Automation<br/><span class="gradient-text">That Actually Works</span>
+    </h1>
 
-      <!-- Result -->
-      <div class="result-box" id="result-box">
-        <div class="result-header">
-          <div class="result-dot" id="result-dot"></div>
-          <span id="result-label">Result</span>
-        </div>
-        <div class="result-content" id="result-content"></div>
+    <!-- Sub-headline -->
+    <p class="fade-up d2 text-lg md:text-xl text-slate-400 max-w-2xl mx-auto mb-10 leading-relaxed">
+      Nexara connects your apps, deploys AI agents, and automates your workflows — so your team stops doing busywork and starts building what matters.
+    </p>
+
+    <!-- CTAs -->
+    <div class="fade-up d3 flex flex-col sm:flex-row items-center justify-center gap-4 mb-14">
+      <a href="/app" target="_blank" class="btn-primary text-white font-semibold px-8 py-4 rounded-xl text-base w-full sm:w-auto cursor-pointer">
+        Start automating — it's free
+      </a>
+      <a href="/app" target="_blank" class="glass text-white font-semibold px-8 py-4 rounded-xl text-base w-full sm:w-auto cursor-pointer flex items-center justify-center gap-2">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M10 8l6 4-6 4V8z" fill="currentColor"/>
+        </svg>
+        Watch 2-min demo
+      </a>
+    </div>
+
+    <!-- Trust bar -->
+    <div class="fade-up d4">
+      <p class="text-xs text-slate-600 uppercase tracking-widest mb-4">Trusted by teams at</p>
+      <div class="flex items-center justify-center gap-8 flex-wrap opacity-30 grayscale select-none">
+        <span class="text-white font-bold text-lg">Stripe</span>
+        <span class="text-white font-bold text-lg">Notion</span>
+        <span class="text-white font-bold text-lg">Linear</span>
+        <span class="text-white font-bold text-lg">Vercel</span>
+        <span class="text-white font-bold text-lg">Figma</span>
       </div>
     </div>
-  </main>
 
-  <script>
-    let currentTab = 'email-triage'
+    <!-- Dashboard preview -->
+    <div class="fade-up d5 mt-16">
+      <div class="glass rounded-2xl p-1">
+        <div class="bg-gradient-to-br from-slate-900/80 to-slate-800/40 rounded-xl p-8">
+          <!-- Workflow nodes -->
+          <div class="flex items-center justify-center gap-3 flex-wrap">
+            <!-- Node -->
+            <div class="glass rounded-xl px-5 py-4 flex flex-col items-center gap-2 min-w-[110px]">
+              <div class="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z" stroke="#60A5FA" stroke-width="1.5"/>
+                  <path d="M13 2v7h7" stroke="#60A5FA" stroke-width="1.5"/>
+                </svg>
+              </div>
+              <span class="text-xs text-slate-400 font-medium">Trigger</span>
+            </div>
+            <!-- Arrow -->
+            <svg width="32" height="12" viewBox="0 0 32 12" fill="none">
+              <path d="M0 6h28M24 2l6 4-6 4" stroke="url(#g1)" stroke-width="1.5" stroke-linecap="round"/>
+              <defs><linearGradient id="g1" x1="0" y1="0" x2="32" y2="0" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#7C3AED"/><stop offset="1" stop-color="#60A5FA"/>
+              </linearGradient></defs>
+            </svg>
+            <!-- AI Node -->
+            <div class="rounded-xl px-5 py-4 flex flex-col items-center gap-2 min-w-[120px]" style="background:rgba(124,58,237,0.12);border:1px solid rgba(167,139,250,0.35);">
+              <div class="w-10 h-10 rounded-lg bg-violet-500/25 flex items-center justify-center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 2a10 10 0 100 20A10 10 0 0012 2z" stroke="#A78BFA" stroke-width="1.5"/>
+                  <path d="M8 12h8M8 8h5M8 16h3" stroke="#A78BFA" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <span class="text-xs text-violet-300 font-semibold">AI Agent</span>
+              <span class="text-xs text-violet-400 pulse-dot">Running...</span>
+            </div>
+            <!-- Arrow -->
+            <svg width="32" height="12" viewBox="0 0 32 12" fill="none">
+              <path d="M0 6h28M24 2l6 4-6 4" stroke="url(#g2)" stroke-width="1.5" stroke-linecap="round"/>
+              <defs><linearGradient id="g2" x1="0" y1="0" x2="32" y2="0" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#60A5FA"/><stop offset="1" stop-color="#34D399"/>
+              </linearGradient></defs>
+            </svg>
+            <!-- Output node -->
+            <div class="glass rounded-xl px-5 py-4 flex flex-col items-center gap-2 min-w-[110px]">
+              <div class="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <path d="M9 12l2 2 4-4M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke="#34D399" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span class="text-xs text-emerald-400 font-medium">Done</span>
+            </div>
+          </div>
+          <!-- Log line -->
+          <div class="mt-6 glass rounded-lg px-4 py-3 flex items-center gap-3 max-w-lg mx-auto">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0 pulse-dot"></span>
+            <span class="text-xs text-slate-400 font-mono">Processed 1,847 records · Saved 4.2 hrs · 0 errors</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-    function switchTab(name, el) {
-      currentTab = name
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'))
-      el.classList.add('active')
-      document.querySelectorAll('.panels').forEach(p => p.classList.remove('active'))
-      document.getElementById('panel-' + name).classList.add('active')
-      document.getElementById('result-box').classList.remove('visible')
-    }
+<!-- ── STATS ── -->
+<section class="py-20">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+      <div><div class="text-4xl md:text-5xl font-black stat-text mb-2">10x</div><div class="text-slate-500 text-sm">Faster workflows</div></div>
+      <div><div class="text-4xl md:text-5xl font-black stat-text mb-2">5,000+</div><div class="text-slate-500 text-sm">Teams automated</div></div>
+      <div><div class="text-4xl md:text-5xl font-black stat-text mb-2">99.9%</div><div class="text-slate-500 text-sm">Uptime SLA</div></div>
+      <div><div class="text-4xl md:text-5xl font-black stat-text mb-2">200+</div><div class="text-slate-500 text-sm">Integrations</div></div>
+    </div>
+  </div>
+</section>
 
-    function getInput(workflow) {
-      if (workflow === 'email-triage') return {
-        subject: document.getElementById('et-subject').value,
-        body: document.getElementById('et-body').value,
-        from: document.getElementById('et-from').value,
-      }
-      if (workflow === 'lead-enrichment') return {
-        name: document.getElementById('le-name').value,
-        email: document.getElementById('le-email').value,
-        company: document.getElementById('le-company').value,
-      }
-      if (workflow === 'slack-notifier') {
-        let data = {}
-        try { data = JSON.parse(document.getElementById('sn-data').value) } catch {}
-        return { event_type: document.getElementById('sn-event').value, data }
-      }
-    }
+<!-- ── FEATURES ── -->
+<section id="features" class="py-24 relative">
+  <div class="aurora-blob w-[450px] h-[450px] bg-violet-800 top-1/2 -right-24 opacity-10"></div>
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="text-center mb-16">
+      <div class="inline-block bg-violet-500/10 border border-violet-500/20 rounded-full px-4 py-1.5 mb-4">
+        <span class="text-xs font-medium text-violet-400 uppercase tracking-widest">Features</span>
+      </div>
+      <h2 class="text-3xl md:text-5xl font-black tracking-tight mb-4">
+        Everything you need to<br/><span class="gradient-text">automate at scale</span>
+      </h2>
+      <p class="text-slate-400 max-w-xl mx-auto text-lg">
+        From simple task automation to complex multi-agent pipelines — Nexara handles it all.
+      </p>
+    </div>
 
-    async function run(workflow) {
-      const spinner = document.getElementById('spinner-' + workflow)
-      const btnText = document.getElementById('btn-text-' + workflow)
-      const resultBox = document.getElementById('result-box')
-      const resultContent = document.getElementById('result-content')
-      const resultDot = document.getElementById('result-dot')
-      const resultLabel = document.getElementById('result-label')
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- F1 -->
+      <div class="glass rounded-2xl p-6 cursor-default">
+        <div class="icon-wrap w-12 h-12 rounded-xl bg-violet-500/15 flex items-center justify-center mb-4">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="#A78BFA" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3 class="font-bold text-white text-lg mb-2">AI Workflow Builder</h3>
+        <p class="text-slate-400 text-sm leading-relaxed">Drag-and-drop builder with AI decision nodes, branching logic, loops, and error handling. Or describe your workflow in plain English and let AI build it for you.</p>
+      </div>
+      <!-- F2 -->
+      <div class="glass rounded-2xl p-6 cursor-default">
+        <div class="icon-wrap w-12 h-12 rounded-xl bg-blue-500/15 flex items-center justify-center mb-4">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" stroke="#60A5FA" stroke-width="1.5"/>
+            <path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12" stroke="#60A5FA" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3 class="font-bold text-white text-lg mb-2">Autonomous AI Agents</h3>
+        <p class="text-slate-400 text-sm leading-relaxed">Deploy agents that browse the web, write and run code, send emails, update CRMs, and take real-world action — 24/7, without human input.</p>
+      </div>
+      <!-- F3 -->
+      <div class="glass rounded-2xl p-6 cursor-default">
+        <div class="icon-wrap w-12 h-12 rounded-xl bg-emerald-500/15 flex items-center justify-center mb-4">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="3" stroke="#34D399" stroke-width="1.5"/>
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12" stroke="#34D399" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3 class="font-bold text-white text-lg mb-2">200+ Integrations</h3>
+        <p class="text-slate-400 text-sm leading-relaxed">Pre-built connectors for Slack, Gmail, Notion, Salesforce, Jira, GitHub, HubSpot, and 200+ more. Universal API and webhooks for everything else.</p>
+      </div>
+      <!-- F4 -->
+      <div class="glass rounded-2xl p-6 cursor-default">
+        <div class="icon-wrap w-12 h-12 rounded-xl bg-amber-500/15 flex items-center justify-center mb-4">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#F59E0B" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M9 12l2 2 4-4" stroke="#F59E0B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3 class="font-bold text-white text-lg mb-2">Enterprise Security</h3>
+        <p class="text-slate-400 text-sm leading-relaxed">SOC 2 Type II certified. End-to-end encryption, SSO/SAML, RBAC, full audit logs, and private cloud deployment options for regulated industries.</p>
+      </div>
+      <!-- F5 -->
+      <div class="glass rounded-2xl p-6 cursor-default">
+        <div class="icon-wrap w-12 h-12 rounded-xl bg-pink-500/15 flex items-center justify-center mb-4">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M18 20V10M12 20V4M6 20v-6" stroke="#EC4899" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3 class="font-bold text-white text-lg mb-2">Real-time Analytics</h3>
+        <p class="text-slate-400 text-sm leading-relaxed">Track every run, monitor AI costs, measure ROI, and get AI-powered recommendations to optimize your workflows over time.</p>
+      </div>
+      <!-- F6 -->
+      <div class="glass rounded-2xl p-6 cursor-default">
+        <div class="icon-wrap w-12 h-12 rounded-xl bg-cyan-500/15 flex items-center justify-center mb-4">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M16 18l6-6-6-6M8 6l-6 6 6 6" stroke="#06B6D4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3 class="font-bold text-white text-lg mb-2">No-Code + Full Code</h3>
+        <p class="text-slate-400 text-sm leading-relaxed">Non-technical teams get an intuitive drag-and-drop interface. Developers get a full SDK, REST API, custom code execution nodes, and Git sync.</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-      spinner.style.display = 'block'
-      btnText.textContent = 'Running...'
-      document.querySelectorAll('.btn-run').forEach(b => b.disabled = true)
-      resultBox.classList.remove('visible')
+<!-- ── HOW IT WORKS ── -->
+<section id="how-it-works" class="py-24 relative">
+  <div class="dot-pattern absolute inset-0 opacity-40 pointer-events-none"></div>
+  <div class="max-w-6xl mx-auto px-6 relative">
+    <div class="text-center mb-16">
+      <div class="inline-block bg-violet-500/10 border border-violet-500/20 rounded-full px-4 py-1.5 mb-4">
+        <span class="text-xs font-medium text-violet-400 uppercase tracking-widest">How it works</span>
+      </div>
+      <h2 class="text-3xl md:text-5xl font-black tracking-tight mb-4">
+        Set up in <span class="gradient-text">minutes</span>,<br/>save hours every day
+      </h2>
+    </div>
 
-      try {
-        const res = await fetch('/api/run', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ workflow, input: getInput(workflow) }),
-        })
-        const data = await res.json()
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
+      <!-- Connector lines desktop -->
+      <div class="hidden md:block absolute top-7 left-[calc(33.33%+24px)] right-[calc(33.33%+24px)] h-px" style="background:linear-gradient(90deg,rgba(124,58,237,0.5),rgba(96,165,250,0.5),rgba(52,211,153,0.5))"></div>
 
-        resultDot.className = 'result-dot'
-        if (data.error) {
-          resultLabel.textContent = 'Error'
-          resultDot.classList.add('error')
-          resultContent.innerHTML = `<div class="error-msg">${data.error}</div>`
-        } else {
-          resultLabel.textContent = 'Result'
-          resultContent.innerHTML = renderResult(workflow, data.output)
+      <div class="text-center">
+        <div class="w-14 h-14 rounded-2xl bg-violet-500/20 border border-violet-500/30 flex items-center justify-center mx-auto mb-6 relative z-10">
+          <span class="text-violet-300 font-black text-xl">1</span>
+        </div>
+        <h3 class="font-bold text-white text-xl mb-3">Connect your tools</h3>
+        <p class="text-slate-400 text-sm leading-relaxed">Link your apps with a click. No API keys or complex setup — Nexara handles auth and keeps every connection encrypted and secure.</p>
+      </div>
+
+      <div class="text-center">
+        <div class="w-14 h-14 rounded-2xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center mx-auto mb-6 relative z-10">
+          <span class="text-blue-300 font-black text-xl">2</span>
+        </div>
+        <h3 class="font-bold text-white text-xl mb-3">Build your workflow</h3>
+        <p class="text-slate-400 text-sm leading-relaxed">Use the drag-and-drop canvas or describe what you want in plain English — our AI builds the automation and suggests improvements.</p>
+      </div>
+
+      <div class="text-center">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center mx-auto mb-6 relative z-10">
+          <span class="text-emerald-300 font-black text-xl">3</span>
+        </div>
+        <h3 class="font-bold text-white text-xl mb-3">Watch it run</h3>
+        <p class="text-slate-400 text-sm leading-relaxed">Sit back while Nexara executes thousands of tasks per day. Monitor live, receive alerts, and let the AI optimize over time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIALS ── -->
+<section id="testimonials" class="py-24 relative">
+  <div class="aurora-blob w-[500px] h-[500px] bg-blue-800 -top-20 -left-24 opacity-10"></div>
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="text-center mb-16">
+      <div class="inline-block bg-violet-500/10 border border-violet-500/20 rounded-full px-4 py-1.5 mb-4">
+        <span class="text-xs font-medium text-violet-400 uppercase tracking-widest">Customers</span>
+      </div>
+      <h2 class="text-3xl md:text-5xl font-black tracking-tight">
+        What teams are <span class="gradient-text">saying</span>
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- Stars helper macro via inline SVG -->
+      <div class="glass rounded-2xl p-6">
+        <div class="flex gap-0.5 mb-4">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <p class="text-slate-300 text-sm leading-relaxed mb-6">"We automated our entire customer onboarding pipeline in one afternoon. What used to take our ops team 4 hours now runs automatically every morning without fail."</p>
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-violet-500/30 flex items-center justify-center text-violet-300 font-bold text-sm flex-shrink-0">SC</div>
+          <div>
+            <div class="text-white text-sm font-semibold">Sarah Chen</div>
+            <div class="text-slate-500 text-xs">Head of Operations, Finflow</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-6">
+        <div class="flex gap-0.5 mb-4">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <p class="text-slate-300 text-sm leading-relaxed mb-6">"Our engineering team was skeptical of no-code tools, but the full SDK and code execution in Nexara won us over. We have complete control when we need it."</p>
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-blue-500/30 flex items-center justify-center text-blue-300 font-bold text-sm flex-shrink-0">MR</div>
+          <div>
+            <div class="text-white text-sm font-semibold">Marcus Rodriguez</div>
+            <div class="text-slate-500 text-xs">CTO, Buildwave</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-6">
+        <div class="flex gap-0.5 mb-4">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <p class="text-slate-300 text-sm leading-relaxed mb-6">"Nexara's AI agents handle our lead enrichment, scoring, and routing 24/7. We tripled qualified pipeline without hiring a single additional person."</p>
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-emerald-500/30 flex items-center justify-center text-emerald-300 font-bold text-sm flex-shrink-0">AP</div>
+          <div>
+            <div class="text-white text-sm font-semibold">Aisha Patel</div>
+            <div class="text-slate-500 text-xs">VP Growth, NovaSell</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PRICING ── -->
+<section id="pricing" class="py-24 relative">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="text-center mb-16">
+      <div class="inline-block bg-violet-500/10 border border-violet-500/20 rounded-full px-4 py-1.5 mb-4">
+        <span class="text-xs font-medium text-violet-400 uppercase tracking-widest">Pricing</span>
+      </div>
+      <h2 class="text-3xl md:text-5xl font-black tracking-tight mb-3">
+        Simple, <span class="gradient-text">transparent</span> pricing
+      </h2>
+      <p class="text-slate-400">Start free. Scale as you grow. No hidden fees.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+      <!-- Starter -->
+      <div class="glass rounded-2xl p-8">
+        <h3 class="text-lg font-bold text-white mb-1">Starter</h3>
+        <p class="text-slate-500 text-sm mb-6">For individuals and small teams getting started</p>
+        <div class="mb-6"><span class="text-4xl font-black text-white">$0</span><span class="text-slate-500 text-sm"> / month</span></div>
+        <ul class="space-y-3 mb-8 text-sm text-slate-300">
+          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>5 active workflows</li>
+          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>1,000 runs / month</li>
+          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>20+ integrations</li>
+          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Community support</li>
+        </ul>
+        <a href="#" class="block text-center glass text-white font-semibold px-6 py-3 rounded-xl text-sm cursor-pointer">Get started free</a>
+      </div>
+
+      <!-- Pro -->
+      <div class="pricing-popular rounded-2xl p-8 relative">
+        <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 btn-primary text-white text-xs font-bold px-4 py-1.5 rounded-full whitespace-nowrap">Most Popular</div>
+        <h3 class="text-lg font-bold text-white mb-1">Pro</h3>
+        <p class="text-slate-400 text-sm mb-6">For growing teams that need real power</p>
+        <div class="mb-6"><span class="text-4xl font-black text-white">$49</span><span class="text-slate-400 text-sm"> / month</span></div>
+        <ul class="space-y-3 mb-8 text-sm text-slate-300">
+          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited workflows</li>
+          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>50,000 runs / month</li>
+          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>200+ integrations</li>
+          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>5 concurrent AI agents</li>
+          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Priority support + SLA</li>
+        </ul>
+        <a href="/app" target="_blank" class="block text-center btn-primary text-white font-semibold px-6 py-3 rounded-xl text-sm cursor-pointer">Start Pro free trial</a>
+      </div>
+
+      <!-- Enterprise -->
+      <div class="glass rounded-2xl p-8">
+        <h3 class="text-lg font-bold text-white mb-1">Enterprise</h3>
+        <p class="text-slate-500 text-sm mb-6">For large orgs with custom needs and compliance requirements</p>
+        <div class="mb-6"><span class="text-4xl font-black text-white">Custom</span></div>
+        <ul class="space-y-3 mb-8 text-sm text-slate-300">
+          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited everything</li>
+          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Private cloud deploy</li>
+          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>SSO + SAML + SCIM</li>
+          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Dedicated CSM + SLA</li>
+        </ul>
+        <a href="#" class="block text-center glass text-white font-semibold px-6 py-3 rounded-xl text-sm cursor-pointer">Talk to sales</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FINAL CTA ── -->
+<section class="py-28 relative overflow-hidden">
+  <div class="aurora-blob w-[700px] h-[700px] bg-violet-700 -top-32 left-1/2 -translate-x-1/2 opacity-12"></div>
+  <div class="max-w-4xl mx-auto px-6 text-center relative z-10">
+    <h2 class="text-4xl md:text-6xl font-black tracking-tight mb-6">
+      Ready to automate<br/><span class="gradient-text">your business?</span>
+    </h2>
+    <p class="text-slate-400 text-lg mb-10 max-w-xl mx-auto leading-relaxed">
+      Join the waitlist to get early access to Nexara, or try the live agents right now — free, no credit card needed.
+    </p>
+
+    <!-- Waitlist form -->
+    <form id="waitlist-form" class="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-lg mx-auto">
+      <input
+        id="waitlist-email"
+        type="email"
+        required
+        placeholder="you@company.com"
+        class="w-full px-5 py-4 rounded-xl text-base bg-white/5 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-violet-400/50 transition-colors"
+      />
+      <button type="submit" id="waitlist-btn" class="btn-primary text-white font-semibold px-8 py-4 rounded-xl text-base cursor-pointer w-full sm:w-auto whitespace-nowrap">
+        Join waitlist
+      </button>
+    </form>
+    <p id="waitlist-status" class="text-sm mt-4 h-5"></p>
+
+    <div class="flex items-center justify-center gap-4 mt-4">
+      <a href="/app" target="_blank" class="text-violet-300 hover:text-violet-200 text-sm font-medium transition-colors cursor-pointer">
+        Or try the live demo now →
+      </a>
+    </div>
+    <p class="text-slate-600 text-xs mt-6">No credit card required · Free plan forever · Cancel anytime</p>
+
+    <script>
+      document.getElementById('waitlist-form').addEventListener('submit', async (e) => {
+        e.preventDefault()
+        const email = document.getElementById('waitlist-email').value
+        const btn = document.getElementById('waitlist-btn')
+        const status = document.getElementById('waitlist-status')
+        btn.disabled = true
+        btn.textContent = 'Joining...'
+        status.textContent = ''
+        status.className = 'text-sm mt-4 h-5'
+        try {
+          const res = await fetch('/api/waitlist', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email }),
+          })
+          const data = await res.json()
+          if (res.ok) {
+            status.textContent = "🎉 You're on the list! Check your inbox."
+            status.className = 'text-sm mt-4 h-5 text-emerald-400'
+            document.getElementById('waitlist-email').value = ''
+          } else {
+            status.textContent = data.error || 'Something went wrong. Try again.'
+            status.className = 'text-sm mt-4 h-5 text-red-400'
+          }
+        } catch (err) {
+          status.textContent = 'Network error. Please try again.'
+          status.className = 'text-sm mt-4 h-5 text-red-400'
+        } finally {
+          btn.disabled = false
+          btn.textContent = 'Join waitlist'
         }
-        resultBox.classList.add('visible')
-      } catch (err) {
-        resultDot.className = 'result-dot error'
-        resultLabel.textContent = 'Error'
-        resultContent.innerHTML = `<div class="error-msg">Request failed: ${err.message}</div>`
-        resultBox.classList.add('visible')
-      } finally {
-        spinner.style.display = 'none'
-        btnText.textContent = getBtnLabel(workflow)
-        document.querySelectorAll('.btn-run').forEach(b => b.disabled = false)
-      }
-    }
+      })
+    </script>
+  </div>
+</section>
 
-    function getBtnLabel(w) {
-      return { 'email-triage': 'Run Email Triage', 'lead-enrichment': 'Run Lead Enrichment', 'slack-notifier': 'Run Slack Notifier' }[w]
-    }
+<!-- ── FOOTER ── -->
+<footer class="border-t border-white/5 py-16">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
+      <!-- Brand -->
+      <div class="col-span-2">
+        <div class="flex items-center gap-2.5 mb-4">
+          <div class="w-8 h-8 rounded-lg btn-primary flex items-center justify-center flex-shrink-0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="white"/>
+            </svg>
+          </div>
+          <span class="font-extrabold text-lg text-white">Nexara</span>
+        </div>
+        <p class="text-slate-500 text-sm leading-relaxed max-w-xs">AI automation for modern teams. Automate smarter. Scale faster.</p>
+      </div>
+      <!-- Product -->
+      <div>
+        <h4 class="text-white font-semibold text-sm mb-4">Product</h4>
+        <ul class="space-y-2.5">
+          <li><a href="#" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">Features</a></li>
+          <li><a href="#" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">Integrations</a></li>
+          <li><a href="#" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">Pricing</a></li>
+          <li><a href="#" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">Changelog</a></li>
+        </ul>
+      </div>
+      <!-- Resources -->
+      <div>
+        <h4 class="text-white font-semibold text-sm mb-4">Resources</h4>
+        <ul class="space-y-2.5">
+          <li><a href="#" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">Documentation</a></li>
+          <li><a href="#" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">Blog</a></li>
+          <li><a href="#" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">Templates</a></li>
+          <li><a href="#" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">Community</a></li>
+        </ul>
+      </div>
+      <!-- Company -->
+      <div>
+        <h4 class="text-white font-semibold text-sm mb-4">Company</h4>
+        <ul class="space-y-2.5">
+          <li><a href="#" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">About</a></li>
+          <li><a href="#" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">Careers</a></li>
+          <li><a href="#" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">Privacy</a></li>
+          <li><a href="#" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">Terms</a></li>
+        </ul>
+      </div>
+    </div>
 
-    function renderResult(workflow, output) {
-      let parsed = null
-      try {
-        const clean = output.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim()
-        parsed = JSON.parse(clean)
-      } catch {}
+    <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <p class="text-slate-600 text-sm">© 2026 Nexara, Inc. All rights reserved.</p>
+      <div class="flex items-center gap-5">
+        <a href="#" class="text-slate-600 hover:text-slate-400 transition-colors cursor-pointer" aria-label="Twitter/X">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </a>
+        <a href="#" class="text-slate-600 hover:text-slate-400 transition-colors cursor-pointer" aria-label="LinkedIn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        </a>
+        <a href="#" class="text-slate-600 hover:text-slate-400 transition-colors cursor-pointer" aria-label="GitHub">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
 
-      if (workflow === 'email-triage' && parsed) {
-        const cat = parsed.category || ''
-        const pri = parsed.priority || ''
-        const items = Array.isArray(parsed.action_items) ? parsed.action_items : []
-        return `<div class="result-fields">
-          <div class="field-row"><div class="field-key">Category</div><div class="field-val"><span class="pill pill-${cat}">${cat}</span></div></div>
-          <div class="field-row"><div class="field-key">Priority</div><div class="field-val"><span class="pill pill-${pri}">${pri}</span></div></div>
-          <div class="field-row"><div class="field-key">Summary</div><div class="field-val">${parsed.summary || ''}</div></div>
-          ${items.length ? `<div class="field-row"><div class="field-key">Actions</div><div class="field-val">${items.map(a => `<div class="action-item">${typeof a === 'string' ? a : a.description || JSON.stringify(a)}</div>`).join('')}</div></div>` : ''}
-        </div>`
-      }
-
-      if (workflow === 'lead-enrichment' && parsed) {
-        const fields = ['name','email','company','domain','industry','description']
-        return `<div class="result-fields">${fields.filter(f => parsed[f]).map(f =>
-          `<div class="field-row"><div class="field-key">${f}</div><div class="field-val">${parsed[f]}</div></div>`
-        ).join('')}</div>`
-      }
-
-      if (parsed) {
-        return `<pre class="json-output">${JSON.stringify(parsed, null, 2)}</pre>`
-      }
-      return `<pre class="json-output">${output}</pre>`
-    }
-  </script>
 </body>
 </html>

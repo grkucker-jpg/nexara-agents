@@ -4,10 +4,17 @@ import 'dotenv/config'
 import { runLeadEnrichment } from './workflows/lead-enrichment'
 import { runEmailTriage } from './workflows/email-triage'
 import { runSlackNotifier } from './workflows/slack-notifier'
+import { addToWaitlist } from './waitlist'
 
 const app = express()
 app.use(express.json())
 app.use(express.static(path.join(__dirname, '../public')))
+
+// Landing page is served at / automatically (public/index.html).
+// The interactive demo lives at /app.
+app.get('/app', (_req, res) => {
+  res.sendFile(path.join(__dirname, '../public/app.html'))
+})
 
 app.post('/api/run', async (req, res) => {
   const { workflow, input } = req.body
@@ -23,5 +30,14 @@ app.post('/api/run', async (req, res) => {
   }
 })
 
-const PORT = 3000
+app.post('/api/waitlist', async (req, res) => {
+  try {
+    await addToWaitlist(req.body?.email)
+    res.json({ ok: true })
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : 'Could not join waitlist.' })
+  }
+})
+
+const PORT = Number(process.env.PORT) || 3000
 app.listen(PORT, () => console.log(`Nexara running at http://localhost:${PORT}`))
