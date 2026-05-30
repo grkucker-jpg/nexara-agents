@@ -5,26 +5,53 @@ import { runLeadEnrichment } from './workflows/lead-enrichment'
 import { runEmailTriage } from './workflows/email-triage'
 import { runSlackNotifier } from './workflows/slack-notifier'
 import { addToWaitlist } from './waitlist'
+import { requireAuth, AuthedRequest } from './auth'
+import { saveRun, getRuns } from './runs'
 
 const app = express()
 app.use(express.json())
 app.use(express.static(path.join(__dirname, '../public')))
 
-// Landing page is served at / automatically (public/index.html).
-// The interactive demo lives at /app.
-app.get('/app', (_req, res) => {
-  res.sendFile(path.join(__dirname, '../public/app.html'))
+// Pages
+app.get('/app', (_req, res) => res.sendFile(path.join(__dirname, '../public/app.html')))
+app.get('/login', (_req, res) => res.sendFile(path.join(__dirname, '../public/login.html')))
+app.get('/history', (_req, res) => res.sendFile(path.join(__dirname, '../public/history.html')))
+
+// Public config for the browser Supabase SDK (anon key is safe to expose).
+app.get('/api/config', (_req, res) => {
+  res.json({
+    supabaseUrl: process.env.SUPABASE_URL ?? '',
+    supabaseAnonKey: process.env.SUPABASE_ANON_KEY ?? '',
+  })
 })
 
-app.post('/api/run', async (req, res) => {
+// Run an agent — requires login, saves the run to history (best-effort).
+app.post('/api/run', requireAuth, async (req: AuthedRequest, res) => {
   const { workflow, input } = req.body
   try {
     let result
-    if (workflow === 'email-triage')     result = await runEmailTriage(input)
-    else if (workflow === 'lead-enrichment') result = await runLeadEnrichment(input)
-    else if (workflow === 'slack-notifier')  result = await runSlackNotifier(input)
+    if (workflow === 'email-triage')          result = await runEmailTriage(input)
+    else if (workflow === 'lead-enrichment')  result = await runLeadEnrichment(input)
+    else if (workflow === 'slack-notifier')   result = await runSlackNotifier(input)
     else return res.status(400).json({ error: `Unknown workflow: ${workflow}` })
+
+    try {
+      await saveRun(req.userId!, workflow, input, result.output)
+    } catch (saveErr) {
+      console.error('[history] failed to save run:', saveErr)
+    }
+
     res.json({ output: result.output })
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
+  }
+})
+
+// The logged-in user's run history.
+app.get('/api/history', requireAuth, async (req: AuthedRequest, res) => {
+  try {
+    const runs = await getRuns(req.userId!)
+    res.json({ runs })
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
   }
