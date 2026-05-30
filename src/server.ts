@@ -27,6 +27,7 @@ app.get('/app', (_req, res) => res.sendFile(path.join(__dirname, '../public/app.
 app.get('/login', (_req, res) => res.sendFile(path.join(__dirname, '../public/login.html')))
 app.get('/history', (_req, res) => res.sendFile(path.join(__dirname, '../public/history.html')))
 app.get('/dashboard', (_req, res) => res.sendFile(path.join(__dirname, '../public/dashboard.html')))
+app.get('/demo', (_req, res) => res.sendFile(path.join(__dirname, '../public/demo.html')))
 app.get('/widget.js', (_req, res) => {
   res.set('Access-Control-Allow-Origin', '*')
   res.type('application/javascript')
