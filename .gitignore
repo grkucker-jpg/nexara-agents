@@ -1,3 +1,21 @@
+# env
 .env
+.env.local
+
+# dependencies
 node_modules/
+
+# build output
 dist/
+*.tsbuildinfo
+
+# logs
+*.log
+npm-debug.log*
+
+# test coverage
+coverage/
+
+# OS
+.DS_Store
+Thumbs.db
