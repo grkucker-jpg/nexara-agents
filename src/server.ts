@@ -16,18 +16,6 @@ app.get('/app', (_req, res) => {
   res.sendFile(path.join(__dirname, '../public/app.html'))
 })
 
-// Temporary diagnostic: reports which expected env vars are present (presence only,
-// never the secret values). Remove once deployment config is confirmed.
-app.get('/api/debug-env', (_req, res) => {
-  const groqNames = Object.keys(process.env).filter(k => k.toLowerCase().includes('groq'))
-  res.json({
-    GROQ_API_KEY_present: Boolean(process.env.GROQ_API_KEY),
-    RESEND_API_KEY_present: Boolean(process.env.RESEND_API_KEY),
-    WAITLIST_OWNER_present: Boolean(process.env.WAITLIST_OWNER),
-    any_groq_named_vars: groqNames,
-  })
-})
-
 app.post('/api/run', async (req, res) => {
   const { workflow, input } = req.body
   try {
