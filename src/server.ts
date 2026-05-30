@@ -13,6 +13,7 @@ import { answer, ChatMessage } from './support-chat'
 import { createCheckoutSession, createPortalSession, verifyWebhook } from './stripe'
 import { getSubscription, setPlan } from './billing'
 import { checkLimit, incrementUsage } from './usage'
+import { notifyOwnerOfLead } from './lead-notify'
 
 const app = express()
 
@@ -226,7 +227,12 @@ app.post('/api/lead', async (req, res) => {
   try {
     const bot = await getBotById(botId)
     if (!bot) return res.status(404).json({ error: 'Bot not found' })
-    await saveLead(botId, email, typeof message === 'string' ? message : '')
+    const leadMessage = typeof message === 'string' ? message : ''
+    await saveLead(botId, email, leadMessage)
+    // Best-effort: notify the owner. Never blocks or fails the lead capture.
+    notifyOwnerOfLead(bot.user_id, email, leadMessage).catch(err =>
+      console.error('[lead-notify] failed:', err)
+    )
     res.json({ ok: true })
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
