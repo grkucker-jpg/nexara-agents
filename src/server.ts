@@ -39,5 +39,6 @@ app.post('/api/waitlist', async (req, res) => {
   }
 })
 
-const PORT = Number(process.env.PORT) || 3000
-app.listen(PORT, () => console.log(`Nexara running at http://localhost:${PORT}`))
+// Railway's generated domain for this service forwards to port 3000, so we bind there.
+const PORT = 3000
+app.listen(PORT, '0.0.0.0', () => console.log(`Nexara running on port ${PORT}`))
