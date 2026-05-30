@@ -10,8 +10,46 @@ import { saveRun, getRuns } from './runs'
 import { getBotByUser, upsertBot, getBotById } from './bots'
 import { saveLead, getLeadsByUser } from './leads'
 import { answer, ChatMessage } from './support-chat'
+import { createCheckoutSession, createPortalSession, verifyWebhook } from './stripe'
+import { getSubscription, setPlan } from './billing'
+import { checkLimit, incrementUsage } from './usage'
 
 const app = express()
+
+// Stripe webhook needs the raw body for signature verification, so it is
+// registered before the global JSON parser.
+app.post('/api/stripe-webhook', express.raw({ type: 'application/json' }), async (req, res) => {
+  const sig = req.headers['stripe-signature']
+  let event
+  try {
+    event = verifyWebhook(req.body as Buffer, typeof sig === 'string' ? sig : '')
+  } catch (err) {
+    return res.status(400).send(`Webhook signature error: ${err instanceof Error ? err.message : 'invalid'}`)
+  }
+  try {
+    if (event.type === 'checkout.session.completed') {
+      const s = event.data.object as { client_reference_id?: string; customer?: string; subscription?: string }
+      if (s.client_reference_id) {
+        await setPlan(s.client_reference_id, {
+          plan: 'pro',
+          stripe_customer_id: s.customer ?? null,
+          stripe_subscription_id: s.subscription ?? null,
+          status: 'active',
+        })
+      }
+    } else if (event.type === 'customer.subscription.deleted') {
+      const sub = event.data.object as { metadata?: { user_id?: string } }
+      if (sub.metadata?.user_id) await setPlan(sub.metadata.user_id, { plan: 'free', status: 'canceled' })
+    } else if (event.type === 'customer.subscription.updated') {
+      const sub = event.data.object as { metadata?: { user_id?: string }; status?: string }
+      if (sub.metadata?.user_id) await setPlan(sub.metadata.user_id, { status: sub.status ?? null })
+    }
+  } catch (err) {
+    console.error('[stripe-webhook] processing error:', err)
+  }
+  res.json({ received: true })
+})
+
 app.use(express.json())
 
 // Inline SVG favicon (the Nexara lightning bolt) so browsers stop 404ing on /favicon.ico.
@@ -108,6 +146,39 @@ app.get('/api/leads', requireAuth, async (req: AuthedRequest, res) => {
   }
 })
 
+// Owner: current plan + usage
+app.get('/api/account', requireAuth, async (req: AuthedRequest, res) => {
+  try {
+    const { plan, used, limit } = await checkLimit(req.userId!)
+    res.json({ plan, used, limit })
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
+  }
+})
+
+// Owner: start a Pro checkout
+app.post('/api/checkout', requireAuth, async (req: AuthedRequest, res) => {
+  try {
+    const sub = await getSubscription(req.userId!)
+    const url = await createCheckoutSession(req.userId!, sub.stripe_customer_id ?? undefined)
+    res.json({ url })
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'Could not start checkout' })
+  }
+})
+
+// Owner: open the Stripe billing portal
+app.post('/api/billing-portal', requireAuth, async (req: AuthedRequest, res) => {
+  try {
+    const sub = await getSubscription(req.userId!)
+    if (!sub.stripe_customer_id) return res.status(400).json({ error: 'No billing account yet' })
+    const url = await createPortalSession(sub.stripe_customer_id)
+    res.json({ url })
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'Could not open billing portal' })
+  }
+})
+
 // Public CORS helper for widget-facing endpoints
 function allowCors(res: import('express').Response) {
   res.set('Access-Control-Allow-Origin', '*')
@@ -127,7 +198,15 @@ app.post('/api/chat', async (req, res) => {
   try {
     const bot = await getBotById(botId)
     if (!bot) return res.status(404).json({ error: 'Bot not found' })
+    const limit = await checkLimit(bot.user_id)
+    if (!limit.allowed) {
+      return res.json({
+        reply: 'Thanks for reaching out! Please leave your email below and our team will follow up with you shortly.',
+        limitReached: true,
+      })
+    }
     const reply = await answer(bot.name, bot.knowledge, messages as ChatMessage[])
+    await incrementUsage(bot.user_id)
     res.json({ reply })
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
