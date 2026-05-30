@@ -63,6 +63,17 @@
     <h1>Your Support Bot</h1>
     <p class="sub">Paste your knowledge, copy the snippet onto your site, and the bot answers your visitors 24/7.</p>
 
+    <div class="card" id="plan-card">
+      <h2>Plan &amp; usage</h2>
+      <div id="plan-info" style="font-size:14px;color:#94A3B8">Loading…</div>
+      <div style="background:rgba(255,255,255,.06);border-radius:999px;height:8px;margin:14px 0;overflow:hidden">
+        <div id="usage-bar" style="height:100%;width:0;background:linear-gradient(90deg,#7C3AED,#60A5FA);transition:width .3s"></div>
+      </div>
+      <button class="btn" id="upgrade-btn" style="display:none">Upgrade to Pro — $49/mo</button>
+      <button class="copy-btn" id="manage-btn" style="display:none">Manage billing</button>
+      <span class="status" id="plan-status"></span>
+    </div>
+
     <div class="card">
       <h2>1. Configure</h2>
       <label>Bot name (shown to visitors)</label>
@@ -129,7 +140,42 @@
       })
       await loadBot()
       await loadLeads()
+      await loadAccount()
+      if (new URLSearchParams(location.search).get('upgraded') === '1') {
+        document.getElementById('plan-status').style.color = '#34D399'
+        document.getElementById('plan-status').textContent = 'Welcome to Pro 🎉'
+      }
     }
+
+    async function loadAccount() {
+      const res = await fetch('/api/account', { headers: { 'Authorization': 'Bearer ' + token } })
+      if (!res.ok) return
+      const { plan, used, limit } = await res.json()
+      document.getElementById('plan-info').textContent =
+        (plan === 'pro' ? 'Pro plan' : 'Free plan') + ' · ' + used + ' / ' + limit + ' replies this month'
+      document.getElementById('usage-bar').style.width = Math.min(100, (used / limit) * 100) + '%'
+      document.getElementById('upgrade-btn').style.display = plan === 'pro' ? 'none' : 'inline-block'
+      document.getElementById('manage-btn').style.display = plan === 'pro' ? 'inline-block' : 'none'
+    }
+
+    document.getElementById('upgrade-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('upgrade-btn')
+      btn.disabled = true; btn.textContent = 'Starting checkout…'
+      try {
+        const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token } })
+        const data = await res.json()
+        if (data.url) { window.location.href = data.url }
+        else { document.getElementById('plan-status').style.color = '#F87171'; document.getElementById('plan-status').textContent = data.error || 'Could not start checkout'; btn.disabled = false; btn.textContent = 'Upgrade to Pro — $49/mo' }
+      } catch { btn.disabled = false; btn.textContent = 'Upgrade to Pro — $49/mo' }
+    })
+
+    document.getElementById('manage-btn').addEventListener('click', async () => {
+      try {
+        const res = await fetch('/api/billing-portal', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token } })
+        const data = await res.json()
+        if (data.url) window.location.href = data.url
+      } catch {}
+    })
 
     async function loadBot() {
       const res = await fetch('/api/bot', { headers: { 'Authorization': 'Bearer ' + token } })
