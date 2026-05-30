@@ -305,18 +305,18 @@
 
   <script>
     let currentTab = 'email-triage'
-    let supabase = null
+    let sb = null
     let accessToken = null
 
     async function initAuth() {
       const cfg = await fetch('/api/config').then(r => r.json())
-      supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey)
-      const { data } = await supabase.auth.getSession()
+      sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey)
+      const { data } = await sb.auth.getSession()
       if (!data.session) { window.location.href = '/login'; return }
       accessToken = data.session.access_token
       document.getElementById('user-email').textContent = data.session.user.email
       document.getElementById('logout-btn').addEventListener('click', async () => {
-        await supabase.auth.signOut()
+        await sb.auth.signOut()
         window.location.href = '/login'
       })
     }

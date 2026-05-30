@@ -47,8 +47,8 @@
   <script>
     async function init() {
       const cfg = await fetch('/api/config').then(r => r.json())
-      const supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey)
-      const { data } = await supabase.auth.getSession()
+      const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey)
+      const { data } = await sb.auth.getSession()
       if (!data.session) { window.location.href = '/login'; return }
 
       const res = await fetch('/api/history', {
