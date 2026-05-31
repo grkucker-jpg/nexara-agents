@@ -45,7 +45,7 @@ export async function notifyBooking(
       startISO,
       durationMinutes: duration,
       summary: `Appointment with ${bizName}`,
-      description: `Booked via Nexara.\nVisitor: ${visitorName} (${visitorEmail})${note ? '\nNote: ' + note : ''}`,
+      description: `Appointment with ${bizName}\nWhen: ${whenLabel}\nVisitor: ${visitorName} (${visitorEmail})${note ? '\nNote: ' + note : ''}\nBooked via Nexara.`,
       organizerEmail: organizer,
       attendeeEmail,
     })
@@ -57,10 +57,10 @@ export async function notifyBooking(
   }
 
   const visitorLine = sendInvites
-    ? `<p>A calendar invite is attached — your calendar should add it automatically.</p>`
+    ? `<p>📅 This invite should add to your calendar automatically. If your email shows <strong>Yes / Maybe / No</strong> buttons, tap <strong>Yes</strong> to confirm and lock it onto your calendar.</p>`
     : `<p>We've saved your appointment.</p>`
   const ownerLine = sendInvites
-    ? `<p>A calendar invite is attached — your calendar should add it automatically.</p>`
+    ? `<p>📅 This invite should add to your calendar automatically. If your email shows <strong>Yes / Maybe / No</strong> buttons, tap <strong>Yes</strong> to add it.</p>`
     : ``
 
   const visitorInvite = inviteFor(visitorEmail)
