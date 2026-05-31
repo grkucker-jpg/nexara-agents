@@ -15,8 +15,10 @@ import { getSubscription, setPlan } from './billing'
 import { checkLimit, incrementUsage } from './usage'
 import { notifyOwnerOfLead } from './lead-notify'
 import { crawlSite } from './crawl'
-import { getAvailability, upsertAvailability, getAvailableSlots, createBooking, getBookings, Availability } from './scheduling'
+import { getAvailability, upsertAvailability, getAvailableSlots, createBooking, getBookings, getBookingsForFeed, Availability } from './scheduling'
 import { notifyBooking } from './booking-notify'
+import { calendarToken, verifyCalendarToken } from './calendar-feed'
+import { buildIcsCalendar } from './ics'
 
 const app = express()
 
@@ -210,6 +212,43 @@ app.get('/api/bookings', requireAuth, async (req: AuthedRequest, res) => {
     res.json({ bookings })
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
+  }
+})
+
+// Owner: their private calendar subscription URL
+app.get('/api/calendar-url', requireAuth, async (req: AuthedRequest, res) => {
+  try {
+    const bot = await getBotByUser(req.userId!)
+    if (!bot) return res.json({ url: null })
+    const base = process.env.PUBLIC_URL ?? 'https://nexara-agents-production.up.railway.app'
+    res.json({ url: `${base}/calendar/${bot.id}/${calendarToken(bot.id)}.ics` })
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
+  }
+})
+
+// Public: iCalendar feed of a bot's bookings (token-gated, no login — calendar apps subscribe to it)
+app.get('/calendar/:botId/:token', async (req, res) => {
+  const botId = req.params.botId
+  const token = (req.params.token || '').replace(/\.ics$/i, '')
+  if (!verifyCalendarToken(botId, token)) return res.status(404).send('Not found')
+  try {
+    const avail = await getAvailability(botId).catch(() => null)
+    const duration = avail?.slot_minutes ?? 30
+    const bookings = await getBookingsForFeed(botId)
+    const ics = buildIcsCalendar(
+      bookings.map(b => ({
+        uid: b.id + '@nexara',
+        startISO: b.slot_start,
+        durationMinutes: duration,
+        summary: `Booking: ${b.visitor_name}`,
+        description: `${b.visitor_email}${b.note ? ' — ' + b.note : ''}`,
+      }))
+    )
+    res.set('Content-Type', 'text/calendar; charset=utf-8')
+    res.send(ics)
+  } catch (err) {
+    res.status(500).send('Calendar feed error')
   }
 })
 

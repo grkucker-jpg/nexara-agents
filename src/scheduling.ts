@@ -171,3 +171,17 @@ export async function getBookings(botId: string): Promise<BookingRow[]> {
   if (error) throw new Error((error as { message?: string }).message ?? 'bookings query failed')
   return (data ?? []) as BookingRow[]
 }
+
+// Bookings for the calendar feed: recent history (last 60 days) + all upcoming.
+export async function getBookingsForFeed(botId: string): Promise<BookingRow[]> {
+  const since = new Date(Date.now() - 60 * 86400000).toISOString()
+  const { data, error } = await getSupabaseAdmin()
+    .from('bookings')
+    .select('id, slot_start, visitor_name, visitor_email, note')
+    .eq('bot_id', botId)
+    .eq('status', 'booked')
+    .gte('slot_start', since)
+    .order('slot_start', { ascending: true })
+  if (error) throw new Error((error as { message?: string }).message ?? 'bookings query failed')
+  return (data ?? []) as BookingRow[]
+}

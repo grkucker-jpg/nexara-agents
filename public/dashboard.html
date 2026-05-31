@@ -219,6 +219,11 @@
       <span class="status" id="av-status"></span>
       <h2 style="margin-top:24px;font-size:15px">Upcoming bookings</h2>
       <div id="bookings"><div class="empty">No bookings yet.</div></div>
+
+      <h2 style="margin-top:24px;font-size:15px">Subscribe in your calendar</h2>
+      <p class="muted" style="margin-bottom:8px">Add this URL to Google, Apple, or Outlook as a subscribed calendar — your bookings appear automatically and stay in sync.</p>
+      <div class="snippet" id="cal-url">Enable booking and save to get your calendar link.</div>
+      <button class="copy-btn" id="cal-copy" style="display:none">Copy calendar URL</button>
     </div>
   </main>
 
@@ -241,6 +246,7 @@
       buildDayCheckboxes()
       await loadAvailability()
       await loadBookings()
+      await loadCalendarUrl()
       if (new URLSearchParams(location.search).get('upgraded') === '1') {
         document.getElementById('plan-status').style.color = '#34D399'
         document.getElementById('plan-status').textContent = 'Welcome to Pro 🎉'
@@ -424,6 +430,21 @@
       document.getElementById('av-slot').value = String(a.slot_minutes)
       document.getElementById('av-window').value = a.window_days
       document.querySelectorAll('.av-day').forEach(function (cb) { cb.checked = a.days.indexOf(Number(cb.value)) !== -1 })
+    }
+
+    async function loadCalendarUrl() {
+      const res = await fetch('/api/calendar-url', { headers: { 'Authorization': 'Bearer ' + token } })
+      if (!res.ok) return
+      const { url } = await res.json()
+      if (!url) return
+      document.getElementById('cal-url').textContent = url
+      const copyBtn = document.getElementById('cal-copy')
+      copyBtn.style.display = 'inline-block'
+      copyBtn.onclick = function () {
+        navigator.clipboard.writeText(url)
+        copyBtn.textContent = 'Copied!'
+        setTimeout(function () { copyBtn.textContent = 'Copy calendar URL' }, 1500)
+      }
     }
 
     async function loadBookings() {
