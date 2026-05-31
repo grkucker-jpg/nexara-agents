@@ -15,6 +15,7 @@ import { getSubscription, setPlan } from './billing'
 import { checkLimit, incrementUsage } from './usage'
 import { notifyOwnerOfLead } from './lead-notify'
 import { sendLeadFollowup } from './lead-followup'
+import { checkRate } from './rate-limit'
 import { crawlSite } from './crawl'
 import { getAvailability, upsertAvailability, getAvailableSlots, createBooking, getBookings, getBookingsForFeed, Availability } from './scheduling'
 import { notifyBooking } from './booking-notify'
@@ -140,15 +141,16 @@ app.get('/api/bot', requireAuth, async (req: AuthedRequest, res) => {
 
 // Owner: save (create/update) their bot config
 app.put('/api/bot', requireAuth, async (req: AuthedRequest, res) => {
-  const { name, knowledge, accentColor, headerText, autoFollowup } = req.body ?? {}
+  const { name, knowledge, accentColor, headerText, autoFollowup, greeting } = req.body ?? {}
   if (typeof name !== 'string' || typeof knowledge !== 'string') {
     return res.status(400).json({ error: 'name and knowledge are required' })
   }
   const color = typeof accentColor === 'string' && accentColor.trim() ? accentColor.trim() : '#7C3AED'
   const header = typeof headerText === 'string' && headerText.trim() ? headerText.trim() : 'Chat with us'
   const followup = typeof autoFollowup === 'boolean' ? autoFollowup : true
+  const greet = typeof greeting === 'string' && greeting.trim() ? greeting.trim() : 'Hi! How can I help you today?'
   try {
-    const bot = await upsertBot(req.userId!, name.trim() || 'Support Bot', knowledge, color, header, followup)
+    const bot = await upsertBot(req.userId!, name.trim() || 'Support Bot', knowledge, color, header, followup, greet)
     res.json({ bot })
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
@@ -301,6 +303,17 @@ function allowCors(res: import('express').Response) {
   res.set('Access-Control-Allow-Headers', 'Content-Type')
   res.set('Access-Control-Allow-Methods', 'POST, OPTIONS')
 }
+// Per-IP fixed-window throttle for public endpoints. Returns true (and sends 429)
+// when the caller is over the limit, so handlers can `if (tooMany(...)) return`.
+function tooMany(req: import('express').Request, res: import('express').Response, bucket: string, limit: number, windowMs = 60_000): boolean {
+  const fwd = req.headers['x-forwarded-for']
+  const ip = (Array.isArray(fwd) ? fwd[0] : (fwd ?? req.socket.remoteAddress ?? 'unknown')).toString().split(',')[0].trim()
+  if (!checkRate(bucket + ':' + ip, limit, windowMs)) {
+    res.status(429).json({ error: 'Too many requests — please slow down and try again in a minute.' })
+    return true
+  }
+  return false
+}
 app.options('/api/chat', (_req, res) => { allowCors(res); res.sendStatus(204) })
 app.options('/api/lead', (_req, res) => { allowCors(res); res.sendStatus(204) })
 app.options('/api/slots', (_req, res) => { allowCors(res); res.sendStatus(204) })
@@ -325,6 +338,7 @@ app.get('/api/slots', async (req, res) => {
 // Public: book an appointment
 app.post('/api/book', async (req, res) => {
   allowCors(res)
+  if (tooMany(req, res, 'book', 10)) return
   const { botId, start, name, email, note } = req.body ?? {}
   const emailOk = typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
   if (!botId || typeof start !== 'string' || typeof name !== 'string' || !name.trim() || !emailOk) {
@@ -346,6 +360,7 @@ app.post('/api/book', async (req, res) => {
 
 // Public: order a custom website (brief-first, then Stripe one-time checkout)
 app.post('/api/website-order', async (req, res) => {
+  if (tooMany(req, res, 'website-order', 6)) return
   const { name, email, business, brief, wantsAgent } = req.body ?? {}
   const emailOk = typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
   if (typeof name !== 'string' || !name.trim() || !emailOk || typeof brief !== 'string' || !brief.trim()) {
@@ -388,7 +403,7 @@ app.get('/api/bot-style', async (req, res) => {
       const a = await getAvailability(botId)
       if (a?.enabled) { bookingEnabled = true; bookingTimezone = a.timezone; bookingWindowDays = a.window_days }
     } catch { /* default false */ }
-    res.json({ name: bot.name, accentColor: bot.accent_color, headerText: bot.header_text, showBranding, bookingEnabled, bookingTimezone, bookingWindowDays })
+    res.json({ name: bot.name, accentColor: bot.accent_color, headerText: bot.header_text, greeting: bot.greeting, showBranding, bookingEnabled, bookingTimezone, bookingWindowDays })
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
   }
@@ -397,6 +412,7 @@ app.get('/api/bot-style', async (req, res) => {
 // Public: a site visitor asks the bot a question
 app.post('/api/chat', async (req, res) => {
   allowCors(res)
+  if (tooMany(req, res, 'chat', 20)) return // 20 messages/min/IP — protects Groq quota
   const { botId, messages } = req.body ?? {}
   if (!botId || !Array.isArray(messages) || messages.length === 0) {
     return res.status(400).json({ error: 'botId and messages are required' })
@@ -422,6 +438,7 @@ app.post('/api/chat', async (req, res) => {
 // Public: capture a visitor's email
 app.post('/api/lead', async (req, res) => {
   allowCors(res)
+  if (tooMany(req, res, 'lead', 8)) return
   const { botId, email, message } = req.body ?? {}
   const emailOk = typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
   if (!botId || !emailOk) {

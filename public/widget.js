@@ -7,6 +7,8 @@
   var lastUserMsg = ''
   var bookingTz = ''
   var bookingWindow = 30
+  var greeting = 'Hi! How can I help you today?'
+  var opened = false
 
   // ---- styles ----
   var css = ''
@@ -36,14 +38,23 @@
     + '.nx-tz{font-size:11px;color:#64748B;margin:6px 0}'
     + '.nx-date{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:8px 10px;color:#E2E8F0;font-size:13px;font-family:inherit;outline:none}'
     + '.nx-date::-webkit-calendar-picker-indicator{filter:invert(1) opacity(.6);cursor:pointer}'
+    + '#nx-send:disabled{opacity:.5;cursor:default}'
+    + '#nx-nudge{position:fixed;bottom:88px;right:20px;max-width:240px;background:#0b0b18;color:#E2E8F0;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 32px 12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.45);font-family:Inter,system-ui,sans-serif;font-size:13px;line-height:1.4;z-index:2147482999;cursor:pointer;display:none}'
+    + '#nx-nudge.nx-show{display:block;animation:nx-pop .3s ease}'
+    + '#nx-nudge-x{position:absolute;top:6px;right:9px;color:#64748B;font-size:15px;line-height:1}'
+    + '@keyframes nx-pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}'
+    + '@keyframes nx-pulse{0%,100%{box-shadow:0 6px 24px rgba(124,58,237,.5)}50%{box-shadow:0 8px 34px rgba(124,58,237,.95)}}'
+    + '#nx-bubble.nx-pulse{animation:nx-pulse 1.6s ease-in-out infinite}'
   var style = document.createElement('style')
   style.textContent = css
   document.head.appendChild(style)
 
   // ---- DOM ----
+  var chatIcon = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
+  var closeIcon = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
   var bubble = document.createElement('div')
   bubble.id = 'nx-bubble'
-  bubble.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
+  bubble.innerHTML = chatIcon
 
   var panel = document.createElement('div')
   panel.id = 'nx-panel'
@@ -58,8 +69,13 @@
     + '  <a id="nx-powered" href="' + ORIGIN + '/demo" target="_blank" rel="noopener">⚡ Powered by Nexara</a>'
     + '</div>'
 
+  var nudge = document.createElement('div')
+  nudge.id = 'nx-nudge'
+  nudge.innerHTML = '<span id="nx-nudge-x">✕</span><span id="nx-nudge-text"></span>'
+
   document.body.appendChild(bubble)
   document.body.appendChild(panel)
+  document.body.appendChild(nudge)
 
   var msgsEl = panel.querySelector('#nx-msgs')
   var inputEl = panel.querySelector('#nx-input')
@@ -76,6 +92,7 @@
     .then(function (s) {
       if (!s) return
       if (s.headerText) headEl.textContent = s.headerText
+      if (s.greeting) greeting = s.greeting
       if (s.showBranding === false) {
         var pb = panel.querySelector('#nx-powered')
         if (pb) pb.style.display = 'none'
@@ -109,10 +126,28 @@
   }
 
   var greeted = false
+  function hideNudge() { nudge.classList.remove('nx-show'); bubble.classList.remove('nx-pulse') }
   bubble.addEventListener('click', function () {
-    panel.classList.toggle('nx-open')
-    if (!greeted) { greeted = true; addMsg('bot', 'Hi! How can I help you today?') }
+    var isOpen = panel.classList.toggle('nx-open')
+    bubble.innerHTML = isOpen ? closeIcon : chatIcon
+    hideNudge()
+    if (isOpen) {
+      opened = true
+      if (!greeted) { greeted = true; addMsg('bot', greeting) }
+      setTimeout(function () { inputEl.focus() }, 50)
+    }
   })
+
+  // Gentle attention nudge: after a few seconds, surface the greeting if the
+  // visitor hasn't opened the chat yet.
+  nudge.querySelector('#nx-nudge-x').addEventListener('click', function (e) { e.stopPropagation(); hideNudge() })
+  nudge.addEventListener('click', function () { if (!panel.classList.contains('nx-open')) bubble.click() })
+  setTimeout(function () {
+    if (opened) return
+    nudge.querySelector('#nx-nudge-text').textContent = greeting
+    nudge.classList.add('nx-show')
+    bubble.classList.add('nx-pulse')
+  }, 6000)
 
   function send() {
     var text = inputEl.value.trim()
@@ -124,6 +159,7 @@
     var typing = document.createElement('div')
     typing.className = 'nx-msg nx-bot'; typing.textContent = '…'
     msgsEl.appendChild(typing); msgsEl.scrollTop = msgsEl.scrollHeight
+    sendEl.disabled = true
 
     fetch(ORIGIN + '/api/chat', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -133,15 +169,18 @@
       var reply = data.reply || (data.error ? 'Sorry, something went wrong.' : 'Sorry, I had trouble answering.')
       addMsg('bot', reply)
       messages.push({ role: 'assistant', content: reply })
+      sendEl.disabled = false; inputEl.focus()
     }).catch(function () {
       typing.remove(); addMsg('bot', 'Something went wrong, please try again.')
+      sendEl.disabled = false
     })
   }
 
   sendEl.addEventListener('click', send)
   inputEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') send() })
 
-  emailLink.addEventListener('click', function () { emailBox.classList.toggle('nx-show') })
+  emailLink.addEventListener('click', function () { emailBox.classList.toggle('nx-show'); if (emailBox.classList.contains('nx-show')) emailEl.focus() })
+  emailEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') emailSendEl.click() })
   emailBox.querySelector('button').addEventListener('click', function () {
     var email = emailEl.value.trim()
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { emailEl.style.borderColor = '#F87171'; return }
@@ -227,7 +266,11 @@
       + '<button id="nx-bk-confirm">Confirm booking</button>'
     msgsEl.appendChild(form)
     msgsEl.scrollTop = msgsEl.scrollHeight
-    form.querySelector('#nx-bk-confirm').addEventListener('click', function () {
+    var confirmBtn = form.querySelector('#nx-bk-confirm')
+    form.querySelectorAll('input').forEach(function (inp) {
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') confirmBtn.click() })
+    })
+    confirmBtn.addEventListener('click', function () {
       var name = form.querySelector('#nx-bk-name').value.trim()
       var email = form.querySelector('#nx-bk-email').value.trim()
       var note = form.querySelector('#nx-bk-note').value.trim()

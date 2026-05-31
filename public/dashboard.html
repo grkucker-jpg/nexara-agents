@@ -101,6 +101,8 @@
           <input type="text" id="bot-header" placeholder="Chat with us" style="margin-bottom:0"/>
         </div>
       </div>
+      <label>Greeting message (the bot's first message to visitors)</label>
+      <input type="text" id="bot-greeting" placeholder="Hi! How can I help you today?"/>
       <label style="display:flex;align-items:center;gap:8px;margin:6px 0 14px;font-size:14px;color:#CBD5E1">
         <input type="checkbox" id="bot-followup" checked style="width:auto;margin:0"/> Auto-reply to new leads with an AI follow-up email
       </label>
@@ -358,6 +360,7 @@
         document.getElementById('bot-knowledge').value = bot.knowledge
         document.getElementById('bot-color').value = bot.accent_color || '#7C3AED'
         document.getElementById('bot-header').value = bot.header_text || ''
+        document.getElementById('bot-greeting').value = bot.greeting || ''
         document.getElementById('bot-followup').checked = bot.auto_followup !== false
         renderSnippet()
       }
@@ -434,6 +437,7 @@
             knowledge: document.getElementById('bot-knowledge').value,
             accentColor: document.getElementById('bot-color').value,
             headerText: document.getElementById('bot-header').value,
+            greeting: document.getElementById('bot-greeting').value,
             autoFollowup: document.getElementById('bot-followup').checked,
           }),
         })

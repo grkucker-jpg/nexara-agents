@@ -378,7 +378,7 @@
         if (data.error) {
           resultLabel.textContent = 'Error'
           resultDot.classList.add('error')
-          resultContent.innerHTML = `<div class="error-msg">${data.error}</div>`
+          resultContent.innerHTML = `<div class="error-msg">${esc(data.error)}</div>`
         } else {
           resultLabel.textContent = 'Result'
           resultContent.innerHTML = renderResult(workflow, data.output)
@@ -387,7 +387,7 @@
       } catch (err) {
         resultDot.className = 'result-dot error'
         resultLabel.textContent = 'Error'
-        resultContent.innerHTML = `<div class="error-msg">Request failed: ${err.message}</div>`
+        resultContent.innerHTML = `<div class="error-msg">Request failed: ${esc(err.message)}</div>`
         resultBox.classList.add('visible')
       } finally {
         spinner.style.display = 'none'
@@ -398,6 +398,12 @@
 
     function getBtnLabel(w) {
       return { 'email-triage': 'Run Email Triage', 'lead-enrichment': 'Run Lead Enrichment', 'slack-notifier': 'Run Slack Notifier' }[w]
+    }
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+      })
     }
 
     function renderResult(workflow, output) {
@@ -412,24 +418,24 @@
         const pri = parsed.priority || ''
         const items = Array.isArray(parsed.action_items) ? parsed.action_items : []
         return `<div class="result-fields">
-          <div class="field-row"><div class="field-key">Category</div><div class="field-val"><span class="pill pill-${cat}">${cat}</span></div></div>
-          <div class="field-row"><div class="field-key">Priority</div><div class="field-val"><span class="pill pill-${pri}">${pri}</span></div></div>
-          <div class="field-row"><div class="field-key">Summary</div><div class="field-val">${parsed.summary || ''}</div></div>
-          ${items.length ? `<div class="field-row"><div class="field-key">Actions</div><div class="field-val">${items.map(a => `<div class="action-item">${typeof a === 'string' ? a : a.description || JSON.stringify(a)}</div>`).join('')}</div></div>` : ''}
+          <div class="field-row"><div class="field-key">Category</div><div class="field-val"><span class="pill pill-${esc(cat)}">${esc(cat)}</span></div></div>
+          <div class="field-row"><div class="field-key">Priority</div><div class="field-val"><span class="pill pill-${esc(pri)}">${esc(pri)}</span></div></div>
+          <div class="field-row"><div class="field-key">Summary</div><div class="field-val">${esc(parsed.summary || '')}</div></div>
+          ${items.length ? `<div class="field-row"><div class="field-key">Actions</div><div class="field-val">${items.map(a => `<div class="action-item">${esc(typeof a === 'string' ? a : a.description || JSON.stringify(a))}</div>`).join('')}</div></div>` : ''}
         </div>`
       }
 
       if (workflow === 'lead-enrichment' && parsed) {
         const fields = ['name','email','company','domain','industry','description']
         return `<div class="result-fields">${fields.filter(f => parsed[f]).map(f =>
-          `<div class="field-row"><div class="field-key">${f}</div><div class="field-val">${parsed[f]}</div></div>`
+          `<div class="field-row"><div class="field-key">${esc(f)}</div><div class="field-val">${esc(parsed[f])}</div></div>`
         ).join('')}</div>`
       }
 
       if (parsed) {
-        return `<pre class="json-output">${JSON.stringify(parsed, null, 2)}</pre>`
+        return `<pre class="json-output">${esc(JSON.stringify(parsed, null, 2))}</pre>`
       }
-      return `<pre class="json-output">${output}</pre>`
+      return `<pre class="json-output">${esc(output)}</pre>`
     }
   </script>
 </body>
