@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Custom Websites — Nexara</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    body { background-color: #060612; color: #E2E8F0; overflow-x: hidden; }
+    .gradient-text { background: linear-gradient(135deg,#A78BFA 0%,#60A5FA 45%,#34D399 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .glass { background: rgba(255,255,255,0.04); backdrop-filter: blur(12px); border:1px solid rgba(255,255,255,0.08); }
+    .btn-primary { background: linear-gradient(135deg,#7C3AED,#4F46E5); box-shadow:0 0 24px rgba(124,58,237,0.35); transition:all .2s ease; }
+    .btn-primary:hover { box-shadow:0 0 40px rgba(124,58,237,0.55); transform: translateY(-1px); }
+    .nav-blur { background: rgba(6,6,18,0.85); backdrop-filter: blur(20px); border-bottom:1px solid rgba(255,255,255,0.05); }
+    .pricing-popular { background: linear-gradient(135deg,rgba(124,58,237,0.14),rgba(79,70,229,0.08)); border:1px solid rgba(167,139,250,0.35); box-shadow:0 0 48px rgba(124,58,237,0.12); }
+    .field { width:100%; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-radius:10px; padding:11px 14px; color:#E2E8F0; font-size:14px; }
+    .field:focus { outline:none; border-color:rgba(167,139,250,.5); }
+    label.lbl { display:block; font-size:13px; color:#CBD5E1; margin:14px 0 6px; }
+  </style>
+</head>
+<body class="antialiased">
+<nav class="nav-blur fixed top-0 left-0 right-0 z-50">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <a href="/" class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg btn-primary flex items-center justify-center">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="white"/></svg>
+      </div>
+      <span class="font-extrabold text-lg text-white tracking-tight">Nexara</span>
+    </a>
+    <a href="/login" class="btn-primary text-sm text-white font-semibold px-5 py-2.5 rounded-lg">Sign in</a>
+  </div>
+</nav>
+
+<section class="max-w-3xl mx-auto px-6 pt-36 pb-10 text-center">
+  <span class="text-xs font-medium text-violet-400 uppercase tracking-widest">Custom Websites</span>
+  <h1 class="text-4xl md:text-5xl font-black text-white mt-4 leading-tight">A custom website, <span class="gradient-text">built for you</span> — with optional AI built in.</h1>
+  <p class="text-slate-400 mt-5 text-lg">Tell me what you need, pay once, and I'll hand-build a fast, modern site for your business.</p>
+</section>
+
+<section class="max-w-md mx-auto px-6 pb-4">
+  <div class="pricing-popular rounded-2xl p-8">
+    <h2 class="text-lg font-bold text-white">Custom Website</h2>
+    <div class="my-3"><span class="text-4xl font-black text-white">$499</span><span class="text-slate-400 text-sm"> one-time</span></div>
+    <ul class="text-sm text-slate-300 space-y-2 mb-6">
+      <li>• 1–3 pages, designed to your brand</li>
+      <li>• Mobile-friendly, fast-loading</li>
+      <li>• Contact form</li>
+      <li>• Basic SEO (titles, meta, sitemap)</li>
+      <li>• Optional: AI support agent — $49/mo</li>
+    </ul>
+    <a href="#brief" class="block text-center btn-primary text-white font-semibold px-6 py-3 rounded-xl text-sm">Get started</a>
+  </div>
+</section>
+
+<section id="brief" class="max-w-md mx-auto px-6 py-10">
+  <div class="glass rounded-2xl p-8">
+    <h2 class="text-lg font-bold text-white mb-1">Your project brief</h2>
+    <p class="text-slate-400 text-sm">Pay after you submit. I'll email you to start.</p>
+    <label class="lbl" for="w-name">Your name</label>
+    <input id="w-name" class="field" type="text" placeholder="Jane Doe" />
+    <label class="lbl" for="w-email">Email</label>
+    <input id="w-email" class="field" type="email" placeholder="you@business.com" />
+    <label class="lbl" for="w-business">Business name (optional)</label>
+    <input id="w-business" class="field" type="text" placeholder="Pampered Paw" />
+    <label class="lbl" for="w-brief">What do you want?</label>
+    <textarea id="w-brief" class="field" rows="5" placeholder="Pages you need, style/colors, sites you like, anything else…"></textarea>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:#CBD5E1">
+      <input type="checkbox" id="w-agent" style="width:auto;margin:0" /> Add an AI support agent — $49/mo (set up after launch)
+    </label>
+    <button id="w-submit" class="btn-primary text-white font-semibold w-full px-6 py-3 rounded-xl text-sm mt-6">Pay $499 &amp; start</button>
+    <p id="w-status" class="text-sm mt-3"></p>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var params = new URLSearchParams(location.search)
+    var status = document.getElementById('w-status')
+    if (params.get('ordered') === '1') { status.style.color = '#34D399'; status.textContent = 'Payment received — check your email. I\'ll be in touch shortly!' }
+    document.getElementById('w-submit').addEventListener('click', async function () {
+      var btn = document.getElementById('w-submit')
+      var body = {
+        name: document.getElementById('w-name').value.trim(),
+        email: document.getElementById('w-email').value.trim(),
+        business: document.getElementById('w-business').value.trim(),
+        brief: document.getElementById('w-brief').value.trim(),
+        wantsAgent: document.getElementById('w-agent').checked,
+      }
+      if (!body.name || !body.email || !body.brief) { status.style.color = '#F87171'; status.textContent = 'Please fill your name, email, and what you want.'; return }
+      btn.disabled = true; status.style.color = '#CBD5E1'; status.textContent = 'Starting checkout…'
+      try {
+        var res = await fetch('/api/website-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+        var d = await res.json()
+        if (res.ok && d.url) { window.location = d.url }
+        else { status.style.color = '#F87171'; status.textContent = d.error || 'Something went wrong.'; btn.disabled = false }
+      } catch (e) { status.style.color = '#F87171'; status.textContent = 'Network error.'; btn.disabled = false }
+    })
+  })()
+</script>
+</body>
+</html>
