@@ -61,8 +61,35 @@ function timeParts(hhmm: string): { hour: number; minute: number } {
   return { hour: h, minute: m }
 }
 
+// Generate the open slots for a single day (in the business tz), pushing into `out`.
+function pushSlotsForDay(
+  day: DateTime,
+  avail: Availability,
+  openMinutes: number,
+  closeMinutes: number,
+  booked: Set<string | null>,
+  nowUtc: DateTime,
+  out: Slot[]
+): void {
+  if (!avail.days.includes(day.weekday)) return // luxon weekday: 1=Mon..7=Sun
+  let minutes = openMinutes
+  while (minutes + avail.slot_minutes <= closeMinutes && out.length < MAX_SLOTS) {
+    const slotLocal = day.set({ hour: Math.floor(minutes / 60), minute: minutes % 60, second: 0, millisecond: 0 })
+    const slotUtc = slotLocal.toUTC()
+    const iso = slotUtc.toISO()
+    minutes += avail.slot_minutes
+    if (!iso) continue
+    if (slotUtc <= nowUtc) continue
+    if (booked.has(iso)) continue
+    out.push({ start: iso, label: slotLocal.toFormat("ccc, LLL d · h:mm a") })
+  }
+}
+
+// Available slots. With no `dateStr`, returns the next window of open slots (capped).
+// With `dateStr` (YYYY-MM-DD, interpreted in the business tz), returns open slots for just that date.
 export async function getAvailableSlots(
-  botId: string
+  botId: string,
+  dateStr?: string
 ): Promise<{ enabled: boolean; timezone: string; slots: Slot[] }> {
   const avail = await getAvailability(botId)
   if (!avail || !avail.enabled) return { enabled: false, timezone: avail?.timezone ?? '', slots: [] }
@@ -70,34 +97,34 @@ export async function getAvailableSlots(
   const zone = avail.timezone
   const open = timeParts(avail.open_time)
   const close = timeParts(avail.close_time)
-  const now = DateTime.now().setZone(zone)
+  const openMinutes = open.hour * 60 + open.minute
   const closeMinutes = close.hour * 60 + close.minute
+  const now = DateTime.now().setZone(zone)
+  const nowUtc = DateTime.now().toUTC()
 
   const { data: bookedRows, error } = await getSupabaseAdmin()
     .from('bookings')
     .select('slot_start')
     .eq('bot_id', botId)
     .eq('status', 'booked')
-    .gte('slot_start', DateTime.now().toUTC().toISO())
+    .gte('slot_start', nowUtc.toISO())
   if (error) throw new Error((error as { message?: string }).message ?? 'bookings query failed')
   const booked = new Set(
     (bookedRows ?? []).map((r: { slot_start: string }) => DateTime.fromISO(r.slot_start, { zone: 'utc' }).toUTC().toISO())
   )
 
   const slots: Slot[] = []
-  for (let d = 0; d < avail.window_days && slots.length < MAX_SLOTS; d++) {
-    const day = now.plus({ days: d })
-    if (!avail.days.includes(day.weekday)) continue
-    let minutes = open.hour * 60 + open.minute
-    while (minutes + avail.slot_minutes <= closeMinutes && slots.length < MAX_SLOTS) {
-      const slotLocal = day.set({ hour: Math.floor(minutes / 60), minute: minutes % 60, second: 0, millisecond: 0 })
-      const slotUtc = slotLocal.toUTC()
-      const iso = slotUtc.toISO()
-      minutes += avail.slot_minutes
-      if (!iso) continue
-      if (slotUtc <= DateTime.now().toUTC()) continue
-      if (booked.has(iso)) continue
-      slots.push({ start: iso, label: slotLocal.toFormat("ccc, LLL d · h:mm a") })
+  if (dateStr) {
+    const day = DateTime.fromISO(dateStr, { zone })
+    if (day.isValid) {
+      const dayDiff = Math.floor(day.startOf('day').diff(now.startOf('day'), 'days').days)
+      if (dayDiff >= 0 && dayDiff < avail.window_days) {
+        pushSlotsForDay(day, avail, openMinutes, closeMinutes, booked, nowUtc, slots)
+      }
+    }
+  } else {
+    for (let d = 0; d < avail.window_days && slots.length < MAX_SLOTS; d++) {
+      pushSlotsForDay(now.plus({ days: d }), avail, openMinutes, closeMinutes, booked, nowUtc, slots)
     }
   }
   return { enabled: true, timezone: zone, slots }

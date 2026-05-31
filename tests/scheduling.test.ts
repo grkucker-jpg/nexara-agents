@@ -89,6 +89,24 @@ describe('getAvailableSlots', () => {
     const r = await getAvailableSlots('bot-1')
     expect(r.slots).toEqual([])
   })
+
+  it('returns only the requested date\'s slots when a date is given', async () => {
+    // now = Mon 2026-06-01 08:00 ET; AVAIL is Mon-Fri 09:00-11:00, 30min. Tue 2026-06-02 → 4 slots, all that day.
+    const r = await getAvailableSlots('bot-1', '2026-06-02')
+    expect(r.slots.length).toBe(4)
+    expect(r.slots.every(s => s.label.includes('Jun 2'))).toBe(true)
+  })
+
+  it('returns no slots for a date on a closed weekday', async () => {
+    // Sat 2026-06-06 is not in days [1..5]
+    const r = await getAvailableSlots('bot-1', '2026-06-06')
+    expect(r.slots).toEqual([])
+  })
+
+  it('returns no slots for a date beyond the booking window', async () => {
+    const r = await getAvailableSlots('bot-1', '2026-12-01')
+    expect(r.slots).toEqual([])
+  })
 })
 
 describe('createBooking', () => {

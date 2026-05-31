@@ -5,6 +5,8 @@
   var ORIGIN = new URL(script.src).origin
   var messages = [] // {role, content}
   var lastUserMsg = ''
+  var bookingTz = ''
+  var bookingWindow = 30
 
   // ---- styles ----
   var css = ''
@@ -32,6 +34,8 @@
     + '.nx-bookform input{width:100%;margin:4px 0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:8px 10px;color:#E2E8F0;font-size:13px;outline:none;font-family:inherit}'
     + '.nx-bookform button{width:100%;margin-top:6px;padding:9px;background:linear-gradient(135deg,#7C3AED,#4F46E5);border:none;border-radius:10px;color:#fff;font-weight:700;cursor:pointer}'
     + '.nx-tz{font-size:11px;color:#64748B;margin:6px 0}'
+    + '.nx-date{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:8px 10px;color:#E2E8F0;font-size:13px;font-family:inherit;outline:none}'
+    + '.nx-date::-webkit-calendar-picker-indicator{filter:invert(1) opacity(.6);cursor:pointer}'
   var style = document.createElement('style')
   style.textContent = css
   document.head.appendChild(style)
@@ -77,6 +81,8 @@
         if (pb) pb.style.display = 'none'
       }
       if (s.bookingEnabled) {
+        bookingTz = s.bookingTimezone || ''
+        bookingWindow = s.bookingWindowDays || 30
         var bookBtn = panel.querySelector('#nx-book')
         bookBtn.style.display = 'block'
         bookBtn.addEventListener('click', openBooking)
@@ -148,29 +154,67 @@
     }).catch(function () { addMsg('bot', 'Could not save your email, please try again.') })
   })
 
+  function pad(n) { return n < 10 ? '0' + n : '' + n }
+  function ymd(date) { return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate()) }
+
   function openBooking() {
-    addMsg('bot', 'Let me check available times…')
-    fetch(ORIGIN + '/api/slots?botId=' + encodeURIComponent(botId))
+    var wrap = document.createElement('div')
+    wrap.className = 'nx-msg nx-bot'
+    var head = document.createElement('div')
+    head.style.marginBottom = '6px'
+    head.textContent = 'Pick a date and I’ll show open times:'
+    wrap.appendChild(head)
+
+    var input = document.createElement('input')
+    input.type = 'date'
+    input.className = 'nx-date'
+    var today = new Date()
+    var max = new Date(today.getTime() + bookingWindow * 86400000)
+    input.min = ymd(today)
+    input.max = ymd(max)
+    wrap.appendChild(input)
+
+    if (bookingTz) {
+      var tz = document.createElement('div')
+      tz.className = 'nx-tz'
+      tz.textContent = 'Times shown in ' + bookingTz
+      wrap.appendChild(tz)
+    }
+
+    var slotsBox = document.createElement('div')
+    slotsBox.style.marginTop = '6px'
+    wrap.appendChild(slotsBox)
+
+    input.addEventListener('change', function () {
+      if (input.value) loadSlotsForDate(input.value, slotsBox)
+    })
+
+    msgsEl.appendChild(wrap)
+    msgsEl.scrollTop = msgsEl.scrollHeight
+  }
+
+  function loadSlotsForDate(date, box) {
+    box.textContent = 'Loading…'
+    fetch(ORIGIN + '/api/slots?botId=' + encodeURIComponent(botId) + '&date=' + encodeURIComponent(date))
       .then(function (r) { return r.json() })
       .then(function (data) {
-        if (!data.enabled || !data.slots || !data.slots.length) {
-          addMsg('bot', 'Sorry, there are no open times right now. Please leave your email and we’ll reach out.')
+        if (!data.slots || !data.slots.length) {
+          box.innerHTML = '<div class="nx-tz">No open times on that date — try another.</div>'
           return
         }
-        var wrap = document.createElement('div')
-        wrap.className = 'nx-msg nx-bot'
-        wrap.innerHTML = '<div class="nx-tz">Times in ' + data.timezone + '</div>'
-        data.slots.slice(0, 24).forEach(function (slot) {
+        box.innerHTML = ''
+        data.slots.forEach(function (slot) {
           var b = document.createElement('button')
           b.className = 'nx-slot'
-          b.textContent = slot.label
+          // label is like "Tue, Jun 2 · 9:00 AM" — show just the time here since the date is chosen
+          var parts = slot.label.split('·')
+          b.textContent = parts.length > 1 ? parts[1].trim() : slot.label
           b.addEventListener('click', function () { showBookForm(slot) })
-          wrap.appendChild(b)
+          box.appendChild(b)
         })
-        msgsEl.appendChild(wrap)
         msgsEl.scrollTop = msgsEl.scrollHeight
       })
-      .catch(function () { addMsg('bot', 'Could not load times, please try again.') })
+      .catch(function () { box.textContent = 'Could not load times, please try again.' })
   }
 
   function showBookForm(slot) {

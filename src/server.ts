@@ -263,10 +263,11 @@ app.get('/api/slots', async (req, res) => {
   allowCors(res)
   const botId = typeof req.query.botId === 'string' ? req.query.botId : ''
   if (!botId) return res.status(400).json({ error: 'botId is required' })
+  const date = typeof req.query.date === 'string' ? req.query.date : undefined
   try {
     const bot = await getBotById(botId)
     if (!bot) return res.status(404).json({ error: 'Bot not found' })
-    const result = await getAvailableSlots(botId)
+    const result = await getAvailableSlots(botId, date)
     res.json(result)
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
@@ -310,11 +311,13 @@ app.get('/api/bot-style', async (req, res) => {
       showBranding = sub.plan !== 'business'
     } catch { /* keep branding on error */ }
     let bookingEnabled = false
+    let bookingTimezone = ''
+    let bookingWindowDays = 30
     try {
       const a = await getAvailability(botId)
-      bookingEnabled = a?.enabled === true
+      if (a?.enabled) { bookingEnabled = true; bookingTimezone = a.timezone; bookingWindowDays = a.window_days }
     } catch { /* default false */ }
-    res.json({ name: bot.name, accentColor: bot.accent_color, headerText: bot.header_text, showBranding, bookingEnabled })
+    res.json({ name: bot.name, accentColor: bot.accent_color, headerText: bot.header_text, showBranding, bookingEnabled, bookingTimezone, bookingWindowDays })
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
   }
