@@ -202,7 +202,8 @@
 
 <script>
   var scenes = Array.prototype.slice.call(document.querySelectorAll('.scene'))
-  var durations = scenes.map(function (s) { return parseFloat(s.getAttribute('data-dur')) * 1000 })
+  var SLIDE_MS = 6500 // ~6.5s per slide
+  var durations = scenes.map(function () { return SLIDE_MS })
   var segs = document.getElementById('segs')
   var fills = []
   scenes.forEach(function () {
