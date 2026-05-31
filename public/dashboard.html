@@ -69,7 +69,8 @@
       <div style="background:rgba(255,255,255,.06);border-radius:999px;height:8px;margin:14px 0;overflow:hidden">
         <div id="usage-bar" style="height:100%;width:0;background:linear-gradient(90deg,#7C3AED,#60A5FA);transition:width .3s"></div>
       </div>
-      <button class="btn" id="upgrade-btn" style="display:none">Upgrade to Pro — $49/mo</button>
+      <button class="btn" id="upgrade-pro-btn" style="display:none;margin-right:8px">Upgrade to Pro — $49/mo</button>
+      <button class="btn" id="upgrade-biz-btn" style="display:none;margin-right:8px">Upgrade to Business — $99/mo</button>
       <button class="copy-btn" id="manage-btn" style="display:none">Manage billing</button>
       <span class="status" id="plan-status"></span>
     </div>
@@ -157,26 +158,44 @@
       }
     }
 
+    const PLAN_LABEL = { free: 'Free plan', pro: 'Pro plan', business: 'Business plan' }
+
     async function loadAccount() {
       const res = await fetch('/api/account', { headers: { 'Authorization': 'Bearer ' + token } })
       if (!res.ok) return
       const { plan, used, limit } = await res.json()
       document.getElementById('plan-info').textContent =
-        (plan === 'pro' ? 'Pro plan' : 'Free plan') + ' · ' + used + ' / ' + limit + ' replies this month'
+        (PLAN_LABEL[plan] || 'Free plan') + ' · ' + used + ' / ' + limit + ' replies this month'
       document.getElementById('usage-bar').style.width = Math.min(100, (used / limit) * 100) + '%'
-      document.getElementById('upgrade-btn').style.display = plan === 'pro' ? 'none' : 'inline-block'
-      document.getElementById('manage-btn').style.display = plan === 'pro' ? 'inline-block' : 'none'
+      // Free sees Pro + Business; Pro sees Business; Business sees neither. Paid plans see Manage billing.
+      document.getElementById('upgrade-pro-btn').style.display = plan === 'free' ? 'inline-block' : 'none'
+      document.getElementById('upgrade-biz-btn').style.display = (plan === 'free' || plan === 'pro') ? 'inline-block' : 'none'
+      document.getElementById('manage-btn').style.display = (plan === 'pro' || plan === 'business') ? 'inline-block' : 'none'
     }
 
-    document.getElementById('upgrade-btn').addEventListener('click', async () => {
-      const btn = document.getElementById('upgrade-btn')
+    async function startCheckout(plan, btn, label) {
       btn.disabled = true; btn.textContent = 'Starting checkout…'
       try {
-        const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token } })
+        const res = await fetch('/api/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ plan }),
+        })
         const data = await res.json()
         if (data.url) { window.location.href = data.url }
-        else { document.getElementById('plan-status').style.color = '#F87171'; document.getElementById('plan-status').textContent = data.error || 'Could not start checkout'; btn.disabled = false; btn.textContent = 'Upgrade to Pro — $49/mo' }
-      } catch { btn.disabled = false; btn.textContent = 'Upgrade to Pro — $49/mo' }
+        else {
+          document.getElementById('plan-status').style.color = '#F87171'
+          document.getElementById('plan-status').textContent = data.error || 'Could not start checkout'
+          btn.disabled = false; btn.textContent = label
+        }
+      } catch { btn.disabled = false; btn.textContent = label }
+    }
+
+    document.getElementById('upgrade-pro-btn').addEventListener('click', function () {
+      startCheckout('pro', this, 'Upgrade to Pro — $49/mo')
+    })
+    document.getElementById('upgrade-biz-btn').addEventListener('click', function () {
+      startCheckout('business', this, 'Upgrade to Business — $99/mo')
     })
 
     document.getElementById('manage-btn').addEventListener('click', async () => {

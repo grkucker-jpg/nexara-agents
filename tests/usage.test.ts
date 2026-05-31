@@ -58,6 +58,12 @@ describe('checkLimit', () => {
     const r = await checkLimit('user-1')
     expect(r).toEqual({ plan: 'pro', used: 1500, limit: 2000, allowed: true })
   })
+  it('uses the 10000 limit for business users', async () => {
+    mockGetSubscription.mockResolvedValueOnce({ plan: 'business' })
+    mockSingle.mockResolvedValueOnce({ data: { count: 5000 }, error: null })
+    const r = await checkLimit('user-1')
+    expect(r).toEqual({ plan: 'business', used: 5000, limit: 10000, allowed: true })
+  })
 })
 
 describe('incrementUsage', () => {

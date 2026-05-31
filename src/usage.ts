@@ -3,6 +3,15 @@ import { getSubscription } from './billing'
 
 export const FREE_LIMIT = 100
 export const PRO_LIMIT = 2000
+export const BUSINESS_LIMIT = 10000
+
+export type Plan = 'free' | 'pro' | 'business'
+
+function limitForPlan(plan: Plan): number {
+  if (plan === 'business') return BUSINESS_LIMIT
+  if (plan === 'pro') return PRO_LIMIT
+  return FREE_LIMIT
+}
 
 function currentPeriod(): string {
   return new Date().toISOString().slice(0, 7) // 'YYYY-MM'
@@ -34,7 +43,7 @@ export async function incrementUsage(userId: string): Promise<void> {
 }
 
 export interface LimitCheck {
-  plan: 'free' | 'pro'
+  plan: Plan
   used: number
   limit: number
   allowed: boolean
@@ -43,6 +52,6 @@ export interface LimitCheck {
 export async function checkLimit(userId: string): Promise<LimitCheck> {
   const sub = await getSubscription(userId)
   const used = await getUsage(userId)
-  const limit = sub.plan === 'pro' ? PRO_LIMIT : FREE_LIMIT
+  const limit = limitForPlan(sub.plan)
   return { plan: sub.plan, used, limit, allowed: used < limit }
 }

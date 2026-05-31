@@ -7,7 +7,7 @@ import { runSlackNotifier } from './workflows/slack-notifier'
 import { addToWaitlist } from './waitlist'
 import { requireAuth, AuthedRequest } from './auth'
 import { saveRun, getRuns } from './runs'
-import { getBotByUser, upsertBot, getBotById, getBotStyle } from './bots'
+import { getBotByUser, upsertBot, getBotById } from './bots'
 import { saveLead, getLeadsByUser } from './leads'
 import { answer, ChatMessage } from './support-chat'
 import { createCheckoutSession, createPortalSession, verifyWebhook } from './stripe'
@@ -29,10 +29,11 @@ app.post('/api/stripe-webhook', express.raw({ type: 'application/json' }), async
   }
   try {
     if (event.type === 'checkout.session.completed') {
-      const s = event.data.object as { client_reference_id?: string; customer?: string; subscription?: string }
+      const s = event.data.object as { client_reference_id?: string; customer?: string; subscription?: string; metadata?: { plan?: string } }
       if (s.client_reference_id) {
+        const paidPlan = s.metadata?.plan === 'business' ? 'business' : 'pro'
         await setPlan(s.client_reference_id, {
-          plan: 'pro',
+          plan: paidPlan,
           stripe_customer_id: s.customer ?? null,
           stripe_subscription_id: s.subscription ?? null,
           status: 'active',
@@ -163,9 +164,10 @@ app.get('/api/account', requireAuth, async (req: AuthedRequest, res) => {
 
 // Owner: start a Pro checkout
 app.post('/api/checkout', requireAuth, async (req: AuthedRequest, res) => {
+  const plan = req.body?.plan === 'business' ? 'business' : 'pro'
   try {
     const sub = await getSubscription(req.userId!)
-    const url = await createCheckoutSession(req.userId!, sub.stripe_customer_id ?? undefined)
+    const url = await createCheckoutSession(req.userId!, plan, sub.stripe_customer_id ?? undefined)
     res.json({ url })
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Could not start checkout' })
@@ -199,9 +201,15 @@ app.get('/api/bot-style', async (req, res) => {
   const botId = typeof req.query.botId === 'string' ? req.query.botId : ''
   if (!botId) return res.status(400).json({ error: 'botId is required' })
   try {
-    const style = await getBotStyle(botId)
-    if (!style) return res.status(404).json({ error: 'Bot not found' })
-    res.json({ name: style.name, accentColor: style.accent_color, headerText: style.header_text })
+    const bot = await getBotById(botId)
+    if (!bot) return res.status(404).json({ error: 'Bot not found' })
+    // Business plan hides the "Powered by Nexara" badge. Default to showing it on any lookup error.
+    let showBranding = true
+    try {
+      const sub = await getSubscription(bot.user_id)
+      showBranding = sub.plan !== 'business'
+    } catch { /* keep branding on error */ }
+    res.json({ name: bot.name, accentColor: bot.accent_color, headerText: bot.header_text, showBranding })
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
   }

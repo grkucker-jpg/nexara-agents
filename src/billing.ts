@@ -1,7 +1,7 @@
 import { getSupabaseAdmin } from './supabase'
 
 export interface Subscription {
-  plan: 'free' | 'pro'
+  plan: 'free' | 'pro' | 'business'
   stripe_customer_id: string | null
   stripe_subscription_id: string | null
   status: string | null

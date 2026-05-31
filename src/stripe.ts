@@ -14,12 +14,19 @@ function baseUrl(): string {
   return process.env.PUBLIC_URL ?? 'https://nexara-agents-production.up.railway.app'
 }
 
-export async function createCheckoutSession(userId: string, customerId?: string): Promise<string> {
+export async function createCheckoutSession(
+  userId: string,
+  plan: 'pro' | 'business',
+  customerId?: string
+): Promise<string> {
+  const priceId = plan === 'business'
+    ? (process.env.STRIPE_PRICE_ID_BUSINESS ?? '')
+    : (process.env.STRIPE_PRICE_ID ?? '')
   const session = await client().checkout.sessions.create({
     mode: 'subscription',
-    line_items: [{ price: process.env.STRIPE_PRICE_ID ?? '', quantity: 1 }],
+    line_items: [{ price: priceId, quantity: 1 }],
     client_reference_id: userId,
-    metadata: { user_id: userId },
+    metadata: { user_id: userId, plan },
     ...(customerId ? { customer: customerId } : {}),
     success_url: `${baseUrl()}/dashboard?upgraded=1`,
     cancel_url: `${baseUrl()}/dashboard`,

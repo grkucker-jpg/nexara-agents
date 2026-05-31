@@ -65,6 +65,10 @@
     .then(function (s) {
       if (!s) return
       if (s.headerText) headEl.textContent = s.headerText
+      if (s.showBranding === false) {
+        var pb = panel.querySelector('#nx-powered')
+        if (pb) pb.style.display = 'none'
+      }
       var accent = s.accentColor
       if (accent) {
         bubble.style.background = accent
