@@ -7,7 +7,7 @@ import { runSlackNotifier } from './workflows/slack-notifier'
 import { addToWaitlist } from './waitlist'
 import { requireAuth, AuthedRequest } from './auth'
 import { saveRun, getRuns } from './runs'
-import { getBotByUser, upsertBot, getBotById } from './bots'
+import { getBotByUser, upsertBot, getBotById, getBotStyle } from './bots'
 import { saveLead, getLeadsByUser } from './leads'
 import { answer, ChatMessage } from './support-chat'
 import { createCheckoutSession, createPortalSession, verifyWebhook } from './stripe'
@@ -127,12 +127,14 @@ app.get('/api/bot', requireAuth, async (req: AuthedRequest, res) => {
 
 // Owner: save (create/update) their bot config
 app.put('/api/bot', requireAuth, async (req: AuthedRequest, res) => {
-  const { name, knowledge } = req.body ?? {}
+  const { name, knowledge, accentColor, headerText } = req.body ?? {}
   if (typeof name !== 'string' || typeof knowledge !== 'string') {
     return res.status(400).json({ error: 'name and knowledge are required' })
   }
+  const color = typeof accentColor === 'string' && accentColor.trim() ? accentColor.trim() : '#7C3AED'
+  const header = typeof headerText === 'string' && headerText.trim() ? headerText.trim() : 'Chat with us'
   try {
-    const bot = await upsertBot(req.userId!, name.trim() || 'Support Bot', knowledge)
+    const bot = await upsertBot(req.userId!, name.trim() || 'Support Bot', knowledge, color, header)
     res.json({ bot })
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
@@ -190,6 +192,20 @@ function allowCors(res: import('express').Response) {
 }
 app.options('/api/chat', (_req, res) => { allowCors(res); res.sendStatus(204) })
 app.options('/api/lead', (_req, res) => { allowCors(res); res.sendStatus(204) })
+
+// Public: a widget fetches its owner's styling (no knowledge/user_id exposed)
+app.get('/api/bot-style', async (req, res) => {
+  allowCors(res)
+  const botId = typeof req.query.botId === 'string' ? req.query.botId : ''
+  if (!botId) return res.status(400).json({ error: 'botId is required' })
+  try {
+    const style = await getBotStyle(botId)
+    if (!style) return res.status(404).json({ error: 'Bot not found' })
+    res.json({ name: style.name, accentColor: style.accent_color, headerText: style.header_text })
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
+  }
+})
 
 // Public: a site visitor asks the bot a question
 app.post('/api/chat', async (req, res) => {

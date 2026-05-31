@@ -14,21 +14,23 @@ vi.mock('../src/supabase', () => ({
   }),
 }))
 
-import { getBotByUser, upsertBot, getBotById } from '../src/bots'
+import { getBotByUser, upsertBot, getBotById, getBotStyle } from '../src/bots'
+
+const FULL = { id: 'bot-1', name: 'Acme', knowledge: 'K', user_id: 'user-1', accent_color: '#7C3AED', header_text: 'Chat with us' }
 
 beforeEach(() => {
   vi.clearAllMocks()
-  mockSelectEqSingle.mockResolvedValue({ data: { id: 'bot-1', name: 'Acme', knowledge: 'K', user_id: 'user-1' }, error: null })
+  mockSelectEqSingle.mockResolvedValue({ data: { ...FULL }, error: null })
   mockEq.mockReturnValue({ single: mockSelectEqSingle })
   mockSelect.mockReturnValue({ eq: mockEq })
-  mockUpsert.mockReturnValue({ select: () => ({ single: () => Promise.resolve({ data: { id: 'bot-1' }, error: null }) }) })
+  mockUpsert.mockReturnValue({ select: () => ({ single: () => Promise.resolve({ data: { ...FULL }, error: null }) }) })
 })
 
 describe('getBotByUser', () => {
   it('selects the bot scoped to the user id', async () => {
     const bot = await getBotByUser('user-1')
     expect(mockEq).toHaveBeenCalledWith('user_id', 'user-1')
-    expect(bot).toEqual({ id: 'bot-1', name: 'Acme', knowledge: 'K', user_id: 'user-1' })
+    expect(bot).toEqual(FULL)
   })
 
   it('returns null when no bot exists', async () => {
@@ -42,15 +44,29 @@ describe('getBotById', () => {
   it('selects a bot by its public id', async () => {
     const bot = await getBotById('bot-1')
     expect(mockEq).toHaveBeenCalledWith('id', 'bot-1')
-    expect(bot).toEqual({ id: 'bot-1', name: 'Acme', knowledge: 'K', user_id: 'user-1' })
+    expect(bot).toEqual(FULL)
+  })
+})
+
+describe('getBotStyle', () => {
+  it('returns only public styling fields by bot id', async () => {
+    mockSelectEqSingle.mockResolvedValueOnce({ data: { name: 'Acme', accent_color: '#FF0000', header_text: 'Hello' }, error: null })
+    const style = await getBotStyle('bot-1')
+    expect(mockSelect).toHaveBeenCalledWith('name, accent_color, header_text')
+    expect(style).toEqual({ name: 'Acme', accent_color: '#FF0000', header_text: 'Hello' })
+  })
+
+  it('returns null when the bot does not exist', async () => {
+    mockSelectEqSingle.mockResolvedValueOnce({ data: null, error: { code: 'PGRST116' } })
+    expect(await getBotStyle('nope')).toBeNull()
   })
 })
 
 describe('upsertBot', () => {
-  it('upserts the bot row on user_id conflict', async () => {
-    await upsertBot('user-1', 'Acme', 'some knowledge')
+  it('upserts the bot row with all fields on user_id conflict', async () => {
+    await upsertBot('user-1', 'Acme', 'some knowledge', '#123456', 'Talk to Acme')
     expect(mockUpsert).toHaveBeenCalledWith(
-      { user_id: 'user-1', name: 'Acme', knowledge: 'some knowledge' },
+      { user_id: 'user-1', name: 'Acme', knowledge: 'some knowledge', accent_color: '#123456', header_text: 'Talk to Acme' },
       { onConflict: 'user_id' }
     )
   })

@@ -80,6 +80,16 @@
       <input id="bot-name" placeholder="Acme Support"/>
       <label>Knowledge — paste your FAQ, policies, product info, anything the bot should know</label>
       <textarea id="bot-knowledge" placeholder="Q: What are your hours?&#10;A: We're open 9-5 Mon-Fri.&#10;&#10;Shipping: Free over $50..."></textarea>
+      <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px">
+        <div>
+          <label>Accent color</label>
+          <input type="color" id="bot-color" value="#7C3AED" style="width:64px;height:42px;padding:4px;cursor:pointer"/>
+        </div>
+        <div style="flex:1;min-width:200px">
+          <label>Chat header text</label>
+          <input type="text" id="bot-header" placeholder="Chat with us" style="margin-bottom:0"/>
+        </div>
+      </div>
       <button class="btn" id="save-btn">Save bot</button>
       <span class="status" id="save-status"></span>
     </div>
@@ -185,6 +195,8 @@
         botId = bot.id
         document.getElementById('bot-name').value = bot.name
         document.getElementById('bot-knowledge').value = bot.knowledge
+        document.getElementById('bot-color').value = bot.accent_color || '#7C3AED'
+        document.getElementById('bot-header').value = bot.header_text || ''
         renderSnippet()
       }
     }
@@ -207,6 +219,8 @@
           body: JSON.stringify({
             name: document.getElementById('bot-name').value,
             knowledge: document.getElementById('bot-knowledge').value,
+            accentColor: document.getElementById('bot-color').value,
+            headerText: document.getElementById('bot-header').value,
           }),
         })
         const data = await res.json()

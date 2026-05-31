@@ -56,6 +56,27 @@
   var emailLink = panel.querySelector('#nx-email-link')
   var emailBox = panel.querySelector('#nx-email-box')
   var emailEl = panel.querySelector('#nx-email')
+  var headEl = panel.querySelector('#nx-head')
+  var emailSendEl = emailBox.querySelector('button')
+
+  // ---- apply owner's custom styling (accent color + header text) ----
+  fetch(ORIGIN + '/api/bot-style?botId=' + encodeURIComponent(botId))
+    .then(function (r) { return r.json() })
+    .then(function (s) {
+      if (!s) return
+      if (s.headerText) headEl.textContent = s.headerText
+      var accent = s.accentColor
+      if (accent) {
+        bubble.style.background = accent
+        headEl.style.background = accent
+        sendEl.style.background = accent
+        emailSendEl.style.background = accent
+        var st = document.createElement('style')
+        st.textContent = '.nx-user{background:' + accent + ' !important}'
+        document.head.appendChild(st)
+      }
+    })
+    .catch(function () { /* keep default styling */ })
 
   function addMsg(role, text) {
     var d = document.createElement('div')
