@@ -26,6 +26,12 @@
     + '#nx-email{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:9px 12px;color:#E2E8F0;font-size:13px;outline:none;font-family:inherit}'
     + '#nx-powered{display:block;text-align:center;margin-top:10px;font-size:11px;color:#64748B;text-decoration:none}'
     + '#nx-powered:hover{color:#A78BFA}'
+    + '#nx-book{display:none;width:100%;margin-top:8px;padding:9px;background:rgba(124,58,237,.15);border:1px solid rgba(167,139,250,.4);border-radius:10px;color:#A78BFA;font-weight:600;font-size:13px;cursor:pointer}'
+    + '.nx-slot{display:inline-block;margin:3px;padding:7px 10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:8px;color:#E2E8F0;font-size:12px;cursor:pointer}'
+    + '.nx-slot:hover{border-color:#A78BFA}'
+    + '.nx-bookform input{width:100%;margin:4px 0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:8px 10px;color:#E2E8F0;font-size:13px;outline:none;font-family:inherit}'
+    + '.nx-bookform button{width:100%;margin-top:6px;padding:9px;background:linear-gradient(135deg,#7C3AED,#4F46E5);border:none;border-radius:10px;color:#fff;font-weight:700;cursor:pointer}'
+    + '.nx-tz{font-size:11px;color:#64748B;margin:6px 0}'
   var style = document.createElement('style')
   style.textContent = css
   document.head.appendChild(style)
@@ -44,6 +50,7 @@
     + '  <div id="nx-row"><input id="nx-input" placeholder="Type your question..." /><button id="nx-send">Send</button></div>'
     + '  <span id="nx-email-link">✉ Leave your email for a human</span>'
     + '  <div id="nx-email-box"><input id="nx-email" type="email" placeholder="you@email.com" /><button id="nx-email-send" style="padding:0 14px;background:linear-gradient(135deg,#7C3AED,#4F46E5);border:none;border-radius:10px;color:#fff;font-weight:700;cursor:pointer">OK</button></div>'
+    + '  <button id="nx-book">📅 Book appointment</button>'
     + '  <a id="nx-powered" href="' + ORIGIN + '/demo" target="_blank" rel="noopener">⚡ Powered by Nexara</a>'
     + '</div>'
 
@@ -68,6 +75,11 @@
       if (s.showBranding === false) {
         var pb = panel.querySelector('#nx-powered')
         if (pb) pb.style.display = 'none'
+      }
+      if (s.bookingEnabled) {
+        var bookBtn = panel.querySelector('#nx-book')
+        bookBtn.style.display = 'block'
+        bookBtn.addEventListener('click', openBooking)
       }
       var accent = s.accentColor
       if (accent) {
@@ -135,4 +147,58 @@
       addMsg('bot', "Thanks! We'll be in touch at " + email + '.')
     }).catch(function () { addMsg('bot', 'Could not save your email, please try again.') })
   })
+
+  function openBooking() {
+    addMsg('bot', 'Let me check available times…')
+    fetch(ORIGIN + '/api/slots?botId=' + encodeURIComponent(botId))
+      .then(function (r) { return r.json() })
+      .then(function (data) {
+        if (!data.enabled || !data.slots || !data.slots.length) {
+          addMsg('bot', 'Sorry, there are no open times right now. Please leave your email and we’ll reach out.')
+          return
+        }
+        var wrap = document.createElement('div')
+        wrap.className = 'nx-msg nx-bot'
+        wrap.innerHTML = '<div class="nx-tz">Times in ' + data.timezone + '</div>'
+        data.slots.slice(0, 24).forEach(function (slot) {
+          var b = document.createElement('button')
+          b.className = 'nx-slot'
+          b.textContent = slot.label
+          b.addEventListener('click', function () { showBookForm(slot) })
+          wrap.appendChild(b)
+        })
+        msgsEl.appendChild(wrap)
+        msgsEl.scrollTop = msgsEl.scrollHeight
+      })
+      .catch(function () { addMsg('bot', 'Could not load times, please try again.') })
+  }
+
+  function showBookForm(slot) {
+    var form = document.createElement('div')
+    form.className = 'nx-msg nx-bot nx-bookform'
+    form.innerHTML = '<div style="margin-bottom:4px">Booking <strong>' + slot.label + '</strong></div>'
+      + '<input id="nx-bk-name" placeholder="Your name" />'
+      + '<input id="nx-bk-email" type="email" placeholder="you@email.com" />'
+      + '<input id="nx-bk-note" placeholder="Anything we should know? (optional)" />'
+      + '<button id="nx-bk-confirm">Confirm booking</button>'
+    msgsEl.appendChild(form)
+    msgsEl.scrollTop = msgsEl.scrollHeight
+    form.querySelector('#nx-bk-confirm').addEventListener('click', function () {
+      var name = form.querySelector('#nx-bk-name').value.trim()
+      var email = form.querySelector('#nx-bk-email').value.trim()
+      var note = form.querySelector('#nx-bk-note').value.trim()
+      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { addMsg('bot', 'Please enter your name and a valid email.'); return }
+      var btn = form.querySelector('#nx-bk-confirm')
+      btn.disabled = true; btn.textContent = 'Booking…'
+      fetch(ORIGIN + '/api/book', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ botId: botId, start: slot.start, name: name, email: email, note: note }),
+      }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d } }) })
+        .then(function (res) {
+          if (res.ok && res.d.ok) addMsg('bot', '✅ Booked for ' + slot.label + '! A confirmation was sent to ' + email + '.')
+          else { addMsg('bot', res.d.error || 'Could not book that time.'); btn.disabled = false; btn.textContent = 'Confirm booking' }
+        })
+        .catch(function () { addMsg('bot', 'Something went wrong, please try again.'); btn.disabled = false; btn.textContent = 'Confirm booking' })
+    })
+  }
 })();
