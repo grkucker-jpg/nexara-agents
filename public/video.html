@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexara — Watch the demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+    html, body { height: 100%; background: #060612; color: #E2E8F0; overflow: hidden; }
+
+    .stage { position: fixed; inset: 0; overflow: hidden; }
+
+    .aurora { position: absolute; border-radius: 50%; filter: blur(120px); opacity: .16; animation: drift 18s ease-in-out infinite; }
+    .a1 { width: 620px; height: 620px; background: #7C3AED; top: -180px; left: -120px; }
+    .a2 { width: 560px; height: 560px; background: #2563EB; bottom: -200px; right: -120px; animation-delay: -6s; }
+    .a3 { width: 480px; height: 480px; background: #059669; top: 40%; left: 55%; opacity: .1; animation-delay: -11s; }
+    @keyframes drift { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(30px,-30px) scale(1.06)} 66%{transform:translate(-20px,20px) scale(.96)} }
+    .grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px); background-size: 64px 64px; mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); }
+
+    .gradient-text { background: linear-gradient(135deg,#A78BFA 0%,#60A5FA 45%,#34D399 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .glass { background: rgba(255,255,255,.05); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.09); }
+
+    /* ---- scenes ---- */
+    .scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 7vh 6vw; opacity: 0; pointer-events: none; transition: opacity .5s ease; }
+    .scene.active { opacity: 1; pointer-events: auto; }
+
+    .kicker { font-size: 13px; letter-spacing: .25em; text-transform: uppercase; color: #A78BFA; font-weight: 600; margin-bottom: 18px; }
+    h1 { font-size: clamp(34px, 6vw, 76px); font-weight: 900; line-height: 1.04; letter-spacing: -.02em; color: #fff; }
+    h2 { font-size: clamp(26px, 4.4vw, 52px); font-weight: 800; line-height: 1.1; letter-spacing: -.01em; color: #fff; }
+    .sub { font-size: clamp(16px, 1.9vw, 22px); color: #94A3B8; margin-top: 22px; max-width: 720px; line-height: 1.5; }
+
+    /* reveal */
+    .r { opacity: 0; transform: translateY(26px); }
+    .scene.active .r { animation: rise .65s cubic-bezier(.22,.8,.3,1) forwards; }
+    @keyframes rise { to { opacity: 1; transform: translateY(0); } }
+    .d1{animation-delay:.10s}.d2{animation-delay:.28s}.d3{animation-delay:.5s}.d4{animation-delay:.85s}.d5{animation-delay:1.2s}.d6{animation-delay:1.6s}.d7{animation-delay:2s}.d8{animation-delay:2.4s}
+
+    /* logo */
+    .logo { display: flex; align-items: center; gap: 14px; }
+    .logo .mark { width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg,#7C3AED,#4F46E5); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 40px rgba(124,58,237,.5); }
+    .logo .name { font-size: 38px; font-weight: 900; color: #fff; letter-spacing: -.02em; }
+
+    /* chat mock */
+    .chat { width: min(440px, 86vw); }
+    .chat .head { background: linear-gradient(135deg,#7C3AED,#4F46E5); color: #fff; font-weight: 700; padding: 14px 18px; border-radius: 16px 16px 0 0; text-align: left; font-size: 15px; }
+    .chat .body { background: #0b0b18; border: 1px solid rgba(255,255,255,.08); border-top: none; border-radius: 0 0 16px 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-height: 250px; }
+    .cmsg { max-width: 82%; padding: 11px 14px; border-radius: 13px; font-size: 15px; line-height: 1.45; text-align: left; }
+    .bot { align-self: flex-start; background: rgba(255,255,255,.07); color: #E2E8F0; }
+    .user { align-self: flex-end; background: linear-gradient(135deg,#7C3AED,#4F46E5); color: #fff; }
+
+    /* email mock */
+    .card { width: min(560px, 88vw); text-align: left; border-radius: 16px; padding: 24px 26px; }
+    .card .from { font-size: 13px; color: #94A3B8; margin-bottom: 4px; }
+    .card .subj { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 14px; }
+    .card .line { color: #CBD5E1; font-size: 15px; line-height: 1.55; }
+
+    /* step row */
+    .steps { display: flex; gap: 26px; flex-wrap: wrap; justify-content: center; margin-top: 40px; }
+    .step { width: 220px; }
+    .step .num { width: 46px; height: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; margin: 0 auto 14px; }
+    .step h3 { color: #fff; font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .step p { color: #94A3B8; font-size: 14px; line-height: 1.5; }
+
+    /* snippet */
+    .snippet { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; background: #0b0b18; border: 1px solid rgba(167,139,250,.3); border-radius: 12px; padding: 16px 18px; color: #A78BFA; text-align: left; width: min(620px,90vw); box-shadow: 0 0 40px rgba(124,58,237,.12); }
+    .snippet .tag { color: #64748B; }
+
+    /* pricing */
+    .prices { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; margin-top: 36px; }
+    .plan { width: 210px; border-radius: 18px; padding: 26px 22px; text-align: left; }
+    .plan.pop { background: linear-gradient(135deg,rgba(124,58,237,.16),rgba(79,70,229,.08)); border: 1px solid rgba(167,139,250,.4); box-shadow: 0 0 48px rgba(124,58,237,.16); }
+    .plan .tier { font-size: 15px; font-weight: 700; color: #fff; }
+    .plan .price { font-size: 34px; font-weight: 900; color: #fff; margin: 8px 0 2px; }
+    .plan .price span { font-size: 14px; color: #94A3B8; font-weight: 500; }
+    .plan .note { font-size: 13px; color: #94A3B8; }
+    .ws-banner { margin-top: 22px; border-radius: 16px; padding: 18px 26px; display: flex; align-items: center; gap: 16px; }
+    .ws-banner .amt { font-size: 26px; font-weight: 900; color: #fff; }
+
+    .badge { display: inline-block; font-size: 11px; font-weight: 700; color: #A78BFA; background: rgba(167,139,250,.12); border: 1px solid rgba(167,139,250,.3); padding: 3px 10px; border-radius: 999px; margin-bottom: 14px; }
+
+    /* ---- player chrome ---- */
+    .segs { position: fixed; top: 16px; left: 16px; right: 16px; display: flex; gap: 6px; z-index: 50; }
+    .seg { flex: 1; height: 4px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; }
+    .seg .fill { height: 100%; width: 0; background: linear-gradient(90deg,#A78BFA,#60A5FA); }
+    .seg.done .fill { width: 100%; }
+
+    .controls { position: fixed; bottom: 22px; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 18px; z-index: 50; }
+    .ctrl { width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: #E2E8F0; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .2s; }
+    .ctrl:hover { background: rgba(255,255,255,.12); border-color: rgba(167,139,250,.4); }
+    .ctrl.big { width: 56px; height: 56px; background: linear-gradient(135deg,#7C3AED,#4F46E5); border: none; box-shadow: 0 0 24px rgba(124,58,237,.4); }
+    .hint { position: fixed; bottom: 26px; right: 22px; font-size: 12px; color: #475569; z-index: 50; }
+    .cta-btn { display: inline-block; margin-top: 30px; background: linear-gradient(135deg,#7C3AED,#4F46E5); color: #fff; font-weight: 700; padding: 15px 32px; border-radius: 14px; text-decoration: none; box-shadow: 0 0 30px rgba(124,58,237,.45); font-size: 17px; }
+  </style>
+</head>
+<body>
+<div class="stage">
+  <div class="aurora a1"></div>
+  <div class="aurora a2"></div>
+  <div class="aurora a3"></div>
+  <div class="grid"></div>
+
+  <!-- 1 · TITLE -->
+  <section class="scene" data-dur="7">
+    <div class="logo r d1">
+      <div class="mark"><svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="white"/></svg></div>
+      <span class="name">Nexara</span>
+    </div>
+    <h1 class="r d2" style="margin-top:34px">Your 24/7 <span class="gradient-text">AI front desk</span></h1>
+    <p class="sub r d3">Answers customers, books appointments, and captures leads — right on your website.</p>
+  </section>
+
+  <!-- 2 · ABOUT -->
+  <section class="scene" data-dur="12">
+    <div class="kicker r d1">What is Nexara?</div>
+    <h2 class="r d2" style="max-width:900px">An AI assistant that lives on<br/>your site and <span class="gradient-text">never clocks out.</span></h2>
+    <p class="sub r d3">Paste one line of code and a smart chat assistant goes live — trained on your business, working every hour of every day so you never miss a customer.</p>
+  </section>
+
+  <!-- 3 · BOT IN ACTION -->
+  <section class="scene" data-dur="15">
+    <div class="kicker r d1">It actually helps customers</div>
+    <div class="chat r d2">
+      <div class="head">💬 The Pampered Paw</div>
+      <div class="body">
+        <div class="cmsg user r d2">Are you open this Saturday?</div>
+        <div class="cmsg bot r d3">Yes — we're open Saturdays 10am–6pm! Would you like me to book you in?</div>
+        <div class="cmsg user r d5">Yes please, around 2pm 🐾</div>
+        <div class="cmsg bot r d7">✅ Booked for Sat 2:00 PM — a confirmation is on its way to your email!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · BOOKING + CALENDAR -->
+  <section class="scene" data-dur="11">
+    <div class="kicker r d1">Bookings, handled</div>
+    <h2 class="r d2">From question to <span class="gradient-text">calendar invite</span></h2>
+    <p class="sub r d3">Visitors pick a time, you both get a confirmation, and the appointment drops straight onto your calendar — automatically.</p>
+  </section>
+
+  <!-- 5 · LEADS / FOLLOW-UP -->
+  <section class="scene" data-dur="11">
+    <div class="kicker r d1">Never lose a lead</div>
+    <div class="card glass r d2">
+      <div class="from">Nexara · to your visitor · just now</div>
+      <div class="subj">Thanks for reaching out to The Pampered Paw 🐾</div>
+      <div class="line">Hi Jamie — thanks for your message! Our Premium plan includes a breed-specific haircut and runs $59/mo. I'd love to get you booked — just reply and we'll find a time…</div>
+    </div>
+    <p class="sub r d4">Every captured lead gets an instant, on-brand AI follow-up — replies land in <b>your</b> inbox.</p>
+  </section>
+
+  <!-- 6 · SETUP -->
+  <section class="scene" data-dur="13">
+    <div class="kicker r d1">Set up in minutes</div>
+    <h2 class="r d2">Live in <span class="gradient-text">three steps</span></h2>
+    <div class="steps">
+      <div class="step r d3"><div class="num" style="background:rgba(167,139,250,.18);color:#C4B5FD">1</div><h3>Add your knowledge</h3><p>Paste your FAQs, hours & pricing — or import it from your website.</p></div>
+      <div class="step r d4"><div class="num" style="background:rgba(96,165,250,.18);color:#93C5FD">2</div><h3>Drop in one snippet</h3><p>Copy one line of code onto your site, like adding Google Analytics.</p></div>
+      <div class="step r d5"><div class="num" style="background:rgba(52,211,153,.18);color:#6EE7B7">3</div><h3>It works 24/7</h3><p>Your assistant goes live instantly — answering, booking, capturing.</p></div>
+    </div>
+  </section>
+
+  <!-- 7 · SNIPPET -->
+  <section class="scene" data-dur="10">
+    <div class="kicker r d1">No coding required</div>
+    <h2 class="r d2" style="margin-bottom:30px">Really — it's <span class="gradient-text">one line.</span></h2>
+    <div class="snippet r d3"><span class="tag">&lt;script</span> src="https://nexara.app/widget.js" data-bot-id="your-bot"<span class="tag">&gt;&lt;/script&gt;</span></div>
+  </section>
+
+  <!-- 8 · PRICING -->
+  <section class="scene" data-dur="16">
+    <div class="kicker r d1">Simple pricing</div>
+    <h2 class="r d2">Start free. <span class="gradient-text">Scale as you grow.</span></h2>
+    <div class="prices">
+      <div class="plan glass r d3"><div class="tier">Free</div><div class="price">$0<span>/mo</span></div><div class="note">100 replies / month</div></div>
+      <div class="plan pop r d4"><span class="badge">Most popular</span><div class="tier">Pro</div><div class="price">$49<span>/mo</span></div><div class="note">2,000 replies / month</div></div>
+      <div class="plan glass r d5"><div class="tier">Business</div><div class="price">$99<span>/mo</span></div><div class="note">10,000 replies + no branding</div></div>
+    </div>
+    <div class="ws-banner glass r d6"><div><div class="amt">$499</div></div><div style="text-align:left"><div style="color:#fff;font-weight:700">Need a website too?</div><div style="color:#94A3B8;font-size:14px">We hand-build a custom site — with your AI agent built in.</div></div></div>
+  </section>
+
+  <!-- 9 · OUTRO -->
+  <section class="scene" data-dur="9">
+    <div class="logo r d1"><div class="mark"><svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="white"/></svg></div><span class="name">Nexara</span></div>
+    <h1 class="r d2" style="margin-top:30px">Never miss a<br/><span class="gradient-text">customer again.</span></h1>
+    <a class="cta-btn r d3" href="/login">Start free today →</a>
+  </section>
+
+  <!-- player chrome -->
+  <div class="segs" id="segs"></div>
+  <div class="controls">
+    <div class="ctrl" id="replay" title="Restart">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+    </div>
+    <div class="ctrl big" id="playpause" title="Play / pause"></div>
+    <div class="ctrl" id="next" title="Next">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l10 8-10 8z"/><path d="M19 5v14"/></svg>
+    </div>
+  </div>
+  <div class="hint">Tip: screen-record this (Win+G) to export an MP4</div>
+</div>
+
+<script>
+  var scenes = Array.prototype.slice.call(document.querySelectorAll('.scene'))
+  var durations = scenes.map(function (s) { return parseFloat(s.getAttribute('data-dur')) * 1000 })
+  var segs = document.getElementById('segs')
+  var fills = []
+  scenes.forEach(function () {
+    var seg = document.createElement('div'); seg.className = 'seg'
+    var f = document.createElement('div'); f.className = 'fill'
+    seg.appendChild(f); segs.appendChild(seg); fills.push(f)
+  })
+
+  var idx = -1, playing = true, sceneElapsed = 0, last = performance.now()
+  var ppBtn = document.getElementById('playpause')
+  var playIco = '<svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M7 4l13 8-13 8z"/></svg>'
+  var pauseIco = '<svg width="22" height="22" viewBox="0 0 24 24" fill="white"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>'
+
+  function show(i) {
+    if (i >= scenes.length) { playing = false; ppBtn.innerHTML = playIco; return }
+    idx = i; sceneElapsed = 0
+    scenes.forEach(function (s, n) {
+      s.classList.remove('active')
+      // restart entrance animations by reflow
+      if (n === i) { void s.offsetWidth; s.classList.add('active') }
+    })
+    fills.forEach(function (f, n) {
+      f.parentNode.classList.toggle('done', n < i)
+      f.style.width = n < i ? '100%' : '0%'
+    })
+  }
+
+  function loop(now) {
+    var dt = now - last; last = now
+    if (playing && idx >= 0 && idx < scenes.length) {
+      sceneElapsed += dt
+      var frac = Math.min(1, sceneElapsed / durations[idx])
+      if (fills[idx]) fills[idx].style.width = (frac * 100) + '%'
+      if (sceneElapsed >= durations[idx]) show(idx + 1)
+    }
+    requestAnimationFrame(loop)
+  }
+
+  ppBtn.innerHTML = pauseIco
+  ppBtn.addEventListener('click', function () {
+    if (idx >= scenes.length) { show(0); playing = true; ppBtn.innerHTML = pauseIco; return }
+    playing = !playing; ppBtn.innerHTML = playing ? pauseIco : playIco
+  })
+  document.getElementById('replay').addEventListener('click', function () { show(0); playing = true; ppBtn.innerHTML = pauseIco })
+  document.getElementById('next').addEventListener('click', function () { show(Math.min(idx + 1, scenes.length - 1)); })
+  document.addEventListener('keydown', function (e) { if (e.code === 'Space') { e.preventDefault(); ppBtn.click() } })
+
+  show(0)
+  requestAnimationFrame(loop)
+</script>
+</body>
+</html>
