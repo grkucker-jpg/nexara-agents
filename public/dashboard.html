@@ -27,6 +27,7 @@
     textarea{resize:vertical;min-height:160px;line-height:1.5}
     select{color:#E2E8F0}
     select option{background:#14142a;color:#E2E8F0}
+    select optgroup{background:#14142a;color:#94A3B8}
     /* date/time picker icons are dark on dark in some browsers — invert to make them visible */
     input[type="time"]::-webkit-calendar-picker-indicator{filter:invert(1) opacity(.6)}
     .btn{background:linear-gradient(135deg,#7C3AED,#4F46E5);box-shadow:0 0 24px rgba(124,58,237,.35);border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:700;padding:11px 22px;cursor:pointer}
@@ -150,7 +151,57 @@
         <input type="checkbox" id="av-enabled" style="width:auto;margin:0"/> Enable appointment booking on the widget
       </label>
       <div style="display:flex;gap:16px;flex-wrap:wrap">
-        <div style="flex:1;min-width:160px"><label>Timezone</label><input type="text" id="av-tz" placeholder="America/New_York"/></div>
+        <div style="flex:1;min-width:160px"><label>Timezone</label>
+          <select id="av-tz" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:11px 14px;color:#E2E8F0;font-size:14px;margin-bottom:16px">
+            <optgroup label="North America">
+              <option value="America/New_York">Eastern — New York (ET)</option>
+              <option value="America/Chicago">Central — Chicago (CT)</option>
+              <option value="America/Denver">Mountain — Denver (MT)</option>
+              <option value="America/Phoenix">Arizona — Phoenix (no DST)</option>
+              <option value="America/Los_Angeles">Pacific — Los Angeles (PT)</option>
+              <option value="America/Anchorage">Alaska — Anchorage</option>
+              <option value="Pacific/Honolulu">Hawaii — Honolulu</option>
+              <option value="America/Toronto">Toronto</option>
+              <option value="America/Vancouver">Vancouver</option>
+              <option value="America/Mexico_City">Mexico City</option>
+            </optgroup>
+            <optgroup label="South America">
+              <option value="America/Sao_Paulo">São Paulo</option>
+              <option value="America/Bogota">Bogotá</option>
+              <option value="America/Argentina/Buenos_Aires">Buenos Aires</option>
+            </optgroup>
+            <optgroup label="Europe">
+              <option value="Europe/London">London (GMT/BST)</option>
+              <option value="Europe/Dublin">Dublin</option>
+              <option value="Europe/Paris">Paris</option>
+              <option value="Europe/Berlin">Berlin</option>
+              <option value="Europe/Madrid">Madrid</option>
+              <option value="Europe/Rome">Rome</option>
+              <option value="Europe/Amsterdam">Amsterdam</option>
+              <option value="Europe/Athens">Athens</option>
+              <option value="Europe/Moscow">Moscow</option>
+            </optgroup>
+            <optgroup label="Asia & Middle East">
+              <option value="Asia/Dubai">Dubai</option>
+              <option value="Asia/Jerusalem">Jerusalem</option>
+              <option value="Asia/Kolkata">India — Kolkata (IST)</option>
+              <option value="Asia/Bangkok">Bangkok</option>
+              <option value="Asia/Singapore">Singapore</option>
+              <option value="Asia/Hong_Kong">Hong Kong</option>
+              <option value="Asia/Shanghai">Shanghai</option>
+              <option value="Asia/Tokyo">Tokyo</option>
+              <option value="Asia/Seoul">Seoul</option>
+            </optgroup>
+            <optgroup label="Oceania">
+              <option value="Australia/Perth">Perth</option>
+              <option value="Australia/Sydney">Sydney</option>
+              <option value="Pacific/Auckland">Auckland</option>
+            </optgroup>
+            <optgroup label="Other">
+              <option value="UTC">UTC</option>
+            </optgroup>
+          </select>
+        </div>
         <div><label>Slot length</label>
           <select id="av-slot" style="width:120px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:11px 14px;color:#E2E8F0">
             <option value="15">15 min</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">60 min</option>
