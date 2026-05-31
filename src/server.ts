@@ -10,7 +10,7 @@ import { saveRun, getRuns } from './runs'
 import { getBotByUser, upsertBot, getBotById } from './bots'
 import { saveLead, getLeadsByUser } from './leads'
 import { answer, ChatMessage } from './support-chat'
-import { createCheckoutSession, createPortalSession, verifyWebhook } from './stripe'
+import { createCheckoutSession, createPortalSession, verifyWebhook, createWebsiteCheckoutSession } from './stripe'
 import { getSubscription, setPlan } from './billing'
 import { checkLimit, incrementUsage } from './usage'
 import { notifyOwnerOfLead } from './lead-notify'
@@ -18,6 +18,8 @@ import { crawlSite } from './crawl'
 import { getAvailability, upsertAvailability, getAvailableSlots, createBooking, getBookings, getBookingsForFeed, Availability } from './scheduling'
 import { notifyBooking } from './booking-notify'
 import { calendarToken, verifyCalendarToken } from './calendar-feed'
+import { createOrder, attachSession, markOrderPaid } from './website-orders'
+import { notifyWebsiteOrder } from './website-notify'
 import { buildIcsCalendar } from './ics'
 
 const app = express()
@@ -34,8 +36,11 @@ app.post('/api/stripe-webhook', express.raw({ type: 'application/json' }), async
   }
   try {
     if (event.type === 'checkout.session.completed') {
-      const s = event.data.object as { client_reference_id?: string; customer?: string; subscription?: string; metadata?: { plan?: string } }
-      if (s.client_reference_id) {
+      const s = event.data.object as { id?: string; client_reference_id?: string; customer?: string; subscription?: string; metadata?: { plan?: string; type?: string; order_id?: string } }
+      if (s.metadata?.type === 'website_order') {
+        const order = await markOrderPaid(s.id ?? '')
+        if (order) notifyWebsiteOrder(order).catch(e => console.error('[website-notify] failed:', e))
+      } else if (s.client_reference_id) {
         const paidPlan = s.metadata?.plan === 'business' ? 'business' : 'pro'
         await setPlan(s.client_reference_id, {
           plan: paidPlan,
@@ -333,6 +338,29 @@ app.post('/api/book', async (req, res) => {
     res.json({ ok: true })
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
+  }
+})
+
+// Public: order a custom website (brief-first, then Stripe one-time checkout)
+app.post('/api/website-order', async (req, res) => {
+  const { name, email, business, brief, wantsAgent } = req.body ?? {}
+  const emailOk = typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  if (typeof name !== 'string' || !name.trim() || !emailOk || typeof brief !== 'string' || !brief.trim()) {
+    return res.status(400).json({ error: 'Name, a valid email, and a project brief are required' })
+  }
+  try {
+    const { id } = await createOrder({
+      customerName: name.trim(),
+      customerEmail: email,
+      businessName: typeof business === 'string' && business.trim() ? business.trim() : undefined,
+      brief: brief.trim(),
+      wantsAgent: wantsAgent === true,
+    })
+    const { url, sessionId } = await createWebsiteCheckoutSession(id, email)
+    await attachSession(id, sessionId)
+    res.json({ url })
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'Could not start checkout' })
   }
 })
 
