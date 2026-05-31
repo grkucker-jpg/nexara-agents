@@ -288,7 +288,7 @@ app.post('/api/book', async (req, res) => {
     const result = await createBooking(botId, start, name.trim(), email, typeof note === 'string' ? note : '')
     if ('error' in result) return res.status(409).json({ error: result.error })
     const label = new Date(start).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
-    notifyBooking(botId, label, email, name.trim(), typeof note === 'string' ? note : '')
+    notifyBooking(botId, start, label, email, name.trim(), typeof note === 'string' ? note : '')
       .catch(e => console.error('[booking-notify] failed:', e))
     res.json({ ok: true })
   } catch (err) {
