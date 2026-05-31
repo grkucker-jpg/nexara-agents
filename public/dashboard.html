@@ -221,9 +221,50 @@
       <div id="bookings"><div class="empty">No bookings yet.</div></div>
 
       <h2 style="margin-top:24px;font-size:15px">Subscribe in your calendar</h2>
-      <p class="muted" style="margin-bottom:8px">Add this URL to Google, Apple, or Outlook as a subscribed calendar — your bookings appear automatically and stay in sync.</p>
+      <p class="muted" style="margin-bottom:8px">Copy your private calendar link below, then follow the steps for your calendar app. Bookings appear automatically and stay in sync — one-way and read-only.</p>
       <div class="snippet" id="cal-url">Enable booking and save to get your calendar link.</div>
       <button class="copy-btn" id="cal-copy" style="display:none">Copy calendar URL</button>
+
+      <div class="install-guide">
+        <p class="guide-title">How to add it</p>
+        <details>
+          <summary>Google Calendar (computer)</summary>
+          <ol>
+            <li>Open <b>calendar.google.com</b> on a computer (the mobile app can't add a URL — once added here it shows on your phone too).</li>
+            <li>In the left sidebar, hover <b>Other calendars</b> and click the <b>+</b>.</li>
+            <li>Choose <b>From URL</b>.</li>
+            <li>Paste your calendar link from above into <b>URL of calendar</b>.</li>
+            <li>Click <b>Add calendar</b>. It appears under "Other calendars" and bookings sync automatically (first sync can take a little while; Google refreshes periodically after that).</li>
+          </ol>
+        </details>
+        <details>
+          <summary>Apple Calendar (Mac)</summary>
+          <ol>
+            <li>Open the <b>Calendar</b> app.</li>
+            <li>Menu bar: <b>File → New Calendar Subscription…</b></li>
+            <li>Paste your calendar link → <b>Subscribe</b>.</li>
+            <li>Set a name and "Auto-refresh" (e.g. <b>Every 15 minutes</b>) → <b>OK</b>.</li>
+          </ol>
+        </details>
+        <details>
+          <summary>Apple Calendar (iPhone / iPad)</summary>
+          <ol>
+            <li>Open <b>Settings</b> → <b>Calendar</b> → <b>Accounts</b>.</li>
+            <li>Tap <b>Add Account</b> → <b>Other</b>.</li>
+            <li>Tap <b>Add Subscribed Calendar</b>.</li>
+            <li>Paste your calendar link into <b>Server</b> → <b>Next</b> → <b>Save</b>.</li>
+          </ol>
+        </details>
+        <details>
+          <summary>Outlook (web)</summary>
+          <ol>
+            <li>Open <b>outlook.com</b> and go to <b>Calendar</b>.</li>
+            <li>In the left sidebar, click <b>Add calendar</b>.</li>
+            <li>Choose <b>Subscribe from web</b>.</li>
+            <li>Paste your calendar link, give it a name → <b>Import</b>.</li>
+          </ol>
+        </details>
+      </div>
     </div>
   </main>
 
