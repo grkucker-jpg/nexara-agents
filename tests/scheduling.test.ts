@@ -15,7 +15,8 @@ vi.mock('../src/supabase', () => ({
         }
       }
       return {
-        select: () => ({ eq: () => ({ gte: () => mockBookingsResult() }) }),
+        // bookings query chains .eq('bot_id').eq('status').gte('slot_start')
+        select: () => ({ eq: () => ({ eq: () => ({ gte: () => mockBookingsResult() }) }) }),
         insert: mockInsert,
       }
     },

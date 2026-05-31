@@ -77,6 +77,7 @@ export async function getAvailableSlots(
     .from('bookings')
     .select('slot_start')
     .eq('bot_id', botId)
+    .eq('status', 'booked')
     .gte('slot_start', DateTime.now().toUTC().toISO())
   if (error) throw new Error((error as { message?: string }).message ?? 'bookings query failed')
   const booked = new Set(
