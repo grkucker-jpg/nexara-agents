@@ -80,6 +80,11 @@
       <label>Bot name (shown to visitors)</label>
       <input id="bot-name" placeholder="Acme Support"/>
       <label>Knowledge — paste your FAQ, policies, product info, anything the bot should know</label>
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+        <input type="text" id="import-url" placeholder="https://yourwebsite.com" style="flex:1;min-width:200px;margin-bottom:0"/>
+        <button class="copy-btn" id="import-btn" style="margin-top:0">Import from website</button>
+        <span class="status" id="import-status" style="align-self:center"></span>
+      </div>
       <textarea id="bot-knowledge" placeholder="Q: What are your hours?&#10;A: We're open 9-5 Mon-Fri.&#10;&#10;Shipping: Free over $50..."></textarea>
       <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px">
         <div>
@@ -226,6 +231,33 @@
       document.getElementById('snippet').textContent =
         '<script src="' + url + '" data-bot-id="' + botId + '"><\/script>'
     }
+
+    document.getElementById('import-btn').addEventListener('click', async () => {
+      const url = document.getElementById('import-url').value.trim()
+      const btn = document.getElementById('import-btn')
+      const status = document.getElementById('import-status')
+      if (!url) { status.style.color = '#F87171'; status.textContent = 'Enter a URL first'; return }
+      btn.disabled = true; btn.textContent = 'Importing…'; status.style.color = '#64748B'; status.textContent = 'Crawling your site…'
+      try {
+        const res = await fetch('/api/crawl', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ url }),
+        })
+        const data = await res.json()
+        if (res.ok && typeof data.text === 'string') {
+          document.getElementById('bot-knowledge').value = data.text
+          status.style.color = '#34D399'
+          status.textContent = 'Imported ~' + data.text.length + ' characters — review and Save'
+        } else {
+          status.style.color = '#F87171'; status.textContent = data.error || 'Import failed'
+        }
+      } catch {
+        status.style.color = '#F87171'; status.textContent = 'Import failed'
+      } finally {
+        btn.disabled = false; btn.textContent = 'Import from website'
+      }
+    })
 
     document.getElementById('save-btn').addEventListener('click', async () => {
       const btn = document.getElementById('save-btn')

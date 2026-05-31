@@ -14,6 +14,7 @@ import { createCheckoutSession, createPortalSession, verifyWebhook } from './str
 import { getSubscription, setPlan } from './billing'
 import { checkLimit, incrementUsage } from './usage'
 import { notifyOwnerOfLead } from './lead-notify'
+import { crawlSite } from './crawl'
 
 const app = express()
 
@@ -149,6 +150,18 @@ app.get('/api/leads', requireAuth, async (req: AuthedRequest, res) => {
     res.json({ leads })
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
+  }
+})
+
+// Owner: import knowledge by crawling their website (fills the dashboard box; does not save)
+app.post('/api/crawl', requireAuth, async (req: AuthedRequest, res) => {
+  const url = typeof req.body?.url === 'string' ? req.body.url.trim() : ''
+  if (!url) return res.status(400).json({ error: 'url is required' })
+  try {
+    const text = await crawlSite(url)
+    res.json({ text })
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : 'Could not import that site' })
   }
 })
 
