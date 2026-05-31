@@ -9,6 +9,7 @@
   var bookingWindow = 30
   var greeting = 'Hi! How can I help you today?'
   var opened = false
+  var bookingOn = false
 
   // ---- styles ----
   var css = ''
@@ -41,6 +42,7 @@
     + '#nx-send:disabled{opacity:.5;cursor:default}'
     + '#nx-nudge{position:fixed;bottom:88px;right:20px;max-width:240px;background:#0b0b18;color:#E2E8F0;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 32px 12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.45);font-family:Inter,system-ui,sans-serif;font-size:13px;line-height:1.4;z-index:2147482999;cursor:pointer;display:none}'
     + '#nx-nudge.nx-show{display:block;animation:nx-pop .3s ease}'
+    + '#nx-nudge:after{content:"";position:absolute;bottom:-7px;right:26px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:7px solid #0b0b18}'
     + '#nx-nudge-x{position:absolute;top:6px;right:9px;color:#64748B;font-size:15px;line-height:1}'
     + '@keyframes nx-pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}'
     + '@keyframes nx-pulse{0%,100%{box-shadow:0 6px 24px rgba(124,58,237,.5)}50%{box-shadow:0 8px 34px rgba(124,58,237,.95)}}'
@@ -98,6 +100,7 @@
         if (pb) pb.style.display = 'none'
       }
       if (s.bookingEnabled) {
+        bookingOn = true
         bookingTz = s.bookingTimezone || ''
         bookingWindow = s.bookingWindowDays || 30
         var bookBtn = panel.querySelector('#nx-book')
@@ -127,24 +130,46 @@
 
   var greeted = false
   function hideNudge() { nudge.classList.remove('nx-show'); bubble.classList.remove('nx-pulse') }
-  bubble.addEventListener('click', function () {
-    var isOpen = panel.classList.toggle('nx-open')
+
+  function setOpen(isOpen) {
+    panel.classList.toggle('nx-open', isOpen)
     bubble.innerHTML = isOpen ? closeIcon : chatIcon
-    hideNudge()
     if (isOpen) {
+      hideNudge()
       opened = true
       if (!greeted) { greeted = true; addMsg('bot', greeting) }
       setTimeout(function () { inputEl.focus() }, 50)
     }
+  }
+  function openPanel() { setOpen(true) }
+  function closePanel() { setOpen(false) }
+  function togglePanel() { setOpen(!panel.classList.contains('nx-open')) }
+
+  // Open the chat and jump straight into the booking flow.
+  function openAndBook() {
+    openPanel()
+    if (bookingOn) openBooking()
+    else addMsg('bot', 'Happy to help you book — just tell me what you need!')
+  }
+
+  bubble.addEventListener('click', togglePanel)
+
+  // Public API + host-page triggers: any element on the site with
+  // data-nexara-book opens the chat into booking; data-nexara-open just opens it.
+  window.Nexara = { open: openPanel, close: closePanel, toggle: togglePanel, book: openAndBook }
+  document.addEventListener('click', function (e) {
+    if (!e.target || !e.target.closest) return
+    if (e.target.closest('[data-nexara-book]')) { e.preventDefault(); openAndBook(); return }
+    if (e.target.closest('[data-nexara-open]')) { e.preventDefault(); openPanel() }
   })
 
   // Gentle attention nudge: after a few seconds, surface the greeting if the
   // visitor hasn't opened the chat yet.
   nudge.querySelector('#nx-nudge-x').addEventListener('click', function (e) { e.stopPropagation(); hideNudge() })
-  nudge.addEventListener('click', function () { if (!panel.classList.contains('nx-open')) bubble.click() })
+  nudge.addEventListener('click', function () { if (!panel.classList.contains('nx-open')) openPanel() })
   setTimeout(function () {
     if (opened) return
-    nudge.querySelector('#nx-nudge-text').textContent = greeting
+    nudge.querySelector('#nx-nudge-text').textContent = bookingOn ? (greeting + ' Tap to book or ask a question.') : greeting
     nudge.classList.add('nx-show')
     bubble.classList.add('nx-pulse')
   }, 6000)

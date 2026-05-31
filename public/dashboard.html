@@ -143,6 +143,15 @@
           <ol><li>Open your main HTML file (or layout template)</li><li>Paste the snippet right before the closing <code>&lt;/body&gt;</code> tag</li></ol>
         </details>
       </div>
+
+      <p class="guide-title" style="margin-top:18px">Make your own buttons open the chat (optional)</p>
+      <p class="muted" style="margin-bottom:8px">Add one of these attributes to any button or link on your site. Great for turning your existing “Book now” / “Get started” buttons into chat triggers:</p>
+      <div class="snippet" style="white-space:pre-wrap">&lt;!-- Opens the chat straight into booking --&gt;
+&lt;button data-nexara-book&gt;Book an appointment&lt;/button&gt;
+
+&lt;!-- Just opens the chat --&gt;
+&lt;a href="#" data-nexara-open&gt;Chat with us&lt;/a&gt;</div>
+      <p class="muted" style="margin-top:8px">Or call it from your own code: <code>Nexara.book()</code>, <code>Nexara.open()</code>, <code>Nexara.close()</code>.</p>
     </div>
 
     <div class="card">
