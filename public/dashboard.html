@@ -215,6 +215,9 @@
       </div>
       <label style="margin-top:6px">Days open</label>
       <div id="av-days" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;font-size:13px;color:#CBD5E1"></div>
+      <label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;text-transform:none;letter-spacing:0;font-size:14px;color:#CBD5E1">
+        <input type="checkbox" id="av-invites" checked style="width:auto;margin:0"/> Send calendar invites with booking emails (auto-adds to attendees' calendars)
+      </label>
       <button class="btn" id="av-save">Save availability</button>
       <span class="status" id="av-status"></span>
       <h2 style="margin-top:24px;font-size:15px">Upcoming bookings</h2>
@@ -405,6 +408,7 @@
             close_time: document.getElementById('av-close').value,
             slot_minutes: Number(document.getElementById('av-slot').value),
             window_days: Number(document.getElementById('av-window').value),
+            send_invites: document.getElementById('av-invites').checked,
           }),
         })
         if (res.ok) { status.style.color = '#34D399'; status.textContent = 'Saved ✓' }
@@ -463,8 +467,9 @@
       const res = await fetch('/api/availability', { headers: { 'Authorization': 'Bearer ' + token } })
       if (!res.ok) return
       const { availability } = await res.json()
-      const a = availability || { enabled: false, timezone: 'America/New_York', days: [1,2,3,4,5], open_time: '09:00', close_time: '17:00', slot_minutes: 30, window_days: 30 }
+      const a = availability || { enabled: false, timezone: 'America/New_York', days: [1,2,3,4,5], open_time: '09:00', close_time: '17:00', slot_minutes: 30, window_days: 30, send_invites: true }
       document.getElementById('av-enabled').checked = !!a.enabled
+      document.getElementById('av-invites').checked = a.send_invites !== false
       document.getElementById('av-tz').value = a.timezone
       document.getElementById('av-open').value = a.open_time
       document.getElementById('av-close').value = a.close_time

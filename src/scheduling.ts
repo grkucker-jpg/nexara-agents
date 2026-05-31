@@ -9,6 +9,7 @@ export interface Availability {
   close_time: string
   slot_minutes: number
   window_days: number
+  send_invites: boolean
 }
 
 export interface Slot {
@@ -16,7 +17,7 @@ export interface Slot {
   label: string // formatted in the business timezone
 }
 
-const COLS = 'enabled, timezone, days, open_time, close_time, slot_minutes, window_days'
+const COLS = 'enabled, timezone, days, open_time, close_time, slot_minutes, window_days, send_invites'
 
 export async function getAvailability(botId: string): Promise<Availability | null> {
   const { data, error } = await getSupabaseAdmin()
@@ -44,6 +45,7 @@ export async function upsertAvailability(botId: string, a: Availability): Promis
         close_time: a.close_time,
         slot_minutes: a.slot_minutes,
         window_days: a.window_days,
+        send_invites: a.send_invites,
         updated_at: new Date().toISOString(),
       },
       { onConflict: 'bot_id' }
@@ -136,7 +138,7 @@ export async function createBooking(
   name: string,
   email: string,
   note: string
-): Promise<{ ok: true } | { error: string }> {
+): Promise<{ ok: true; id: string } | { error: string }> {
   const when = DateTime.fromISO(startISO, { zone: 'utc' })
   if (!when.isValid) return { error: 'That time isn’t available.' }
 
@@ -144,16 +146,18 @@ export async function createBooking(
   const match = slots.find(s => s.start === when.toUTC().toISO())
   if (!match) return { error: 'That time isn’t available.' }
 
-  const { error } = await getSupabaseAdmin()
+  const { data, error } = await getSupabaseAdmin()
     .from('bookings')
     .insert({ bot_id: botId, slot_start: when.toUTC().toISO(), visitor_name: name, visitor_email: email, note })
+    .select('id')
+    .single()
   if (error) {
     if ((error as { code?: string }).code === '23505') {
       return { error: 'That slot was just taken — please pick another.' }
     }
     throw new Error((error as { message?: string }).message ?? 'booking failed')
   }
-  return { ok: true }
+  return { ok: true, id: (data as { id: string }).id }
 }
 
 export interface BookingRow {

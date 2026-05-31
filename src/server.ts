@@ -192,6 +192,7 @@ app.put('/api/availability', requireAuth, async (req: AuthedRequest, res) => {
     close_time: typeof b.close_time === 'string' ? b.close_time : '17:00',
     slot_minutes: typeof b.slot_minutes === 'number' ? b.slot_minutes : 30,
     window_days: typeof b.window_days === 'number' ? b.window_days : 30,
+    send_invites: typeof b.send_invites === 'boolean' ? b.send_invites : true,
   }
   try {
     const bot = await getBotByUser(req.userId!)
@@ -327,7 +328,7 @@ app.post('/api/book', async (req, res) => {
     const result = await createBooking(botId, start, name.trim(), email, typeof note === 'string' ? note : '')
     if ('error' in result) return res.status(409).json({ error: result.error })
     const label = new Date(start).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
-    notifyBooking(botId, start, label, email, name.trim(), typeof note === 'string' ? note : '')
+    notifyBooking(botId, result.id, start, label, email, name.trim(), typeof note === 'string' ? note : '')
       .catch(e => console.error('[booking-notify] failed:', e))
     res.json({ ok: true })
   } catch (err) {

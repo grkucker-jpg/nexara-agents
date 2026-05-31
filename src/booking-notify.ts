@@ -3,7 +3,7 @@ import 'dotenv/config'
 import { getSupabaseAdmin } from './supabase'
 import { getBotById } from './bots'
 import { getAvailability } from './scheduling'
-import { buildIcs } from './ics'
+import { buildIcsInvite } from './ics'
 
 const FROM = process.env.WAITLIST_FROM ?? 'Nexara <onboarding@resend.dev>'
 
@@ -11,8 +11,15 @@ function baseUrl(): string {
   return process.env.PUBLIC_URL ?? 'https://nexara-agents-production.up.railway.app'
 }
 
+// Pull the bare email address out of a "Name <email>" FROM header.
+function organizerAddress(): string {
+  const m = FROM.match(/<([^>]+)>/)
+  return (m?.[1] ?? FROM).trim() || 'onboarding@resend.dev'
+}
+
 export async function notifyBooking(
   botId: string,
+  bookingId: string,
   startISO: string,
   whenLabel: string,
   visitorEmail: string,
@@ -23,23 +30,46 @@ export async function notifyBooking(
   const bizName = bot?.name ?? 'the team'
   const resend = new Resend(process.env.RESEND_API_KEY)
 
-  // Build a calendar invite (.ics) so both parties can one-click add it to any calendar.
   const avail = await getAvailability(botId).catch(() => null)
   const duration = avail?.slot_minutes ?? 30
-  const ics = buildIcs({
-    startISO,
-    durationMinutes: duration,
-    summary: `Appointment with ${bizName}`,
-    description: `Booked via Nexara.\nVisitor: ${visitorName} (${visitorEmail})${note ? '\nNote: ' + note : ''}`,
-  })
-  const icsAttachment = { filename: 'appointment.ics', content: Buffer.from(ics).toString('base64') }
+  const sendInvites = avail?.send_invites ?? true
+  const organizer = organizerAddress()
+  const uid = bookingId + '@nexara'
 
+  // Build a per-recipient invitation (METHOD:REQUEST) so the recipient's calendar
+  // auto-adds it (or offers one-tap RSVP) rather than a generic "add to calendar".
+  function inviteFor(attendeeEmail: string) {
+    if (!sendInvites) return null
+    const ics = buildIcsInvite({
+      uid,
+      startISO,
+      durationMinutes: duration,
+      summary: `Appointment with ${bizName}`,
+      description: `Booked via Nexara.\nVisitor: ${visitorName} (${visitorEmail})${note ? '\nNote: ' + note : ''}`,
+      organizerEmail: organizer,
+      attendeeEmail,
+    })
+    return {
+      filename: 'invite.ics',
+      content: Buffer.from(ics).toString('base64'),
+      contentType: 'text/calendar; method=REQUEST; charset=utf-8',
+    }
+  }
+
+  const visitorLine = sendInvites
+    ? `<p>A calendar invite is attached — your calendar should add it automatically.</p>`
+    : `<p>We've saved your appointment.</p>`
+  const ownerLine = sendInvites
+    ? `<p>A calendar invite is attached — your calendar should add it automatically.</p>`
+    : ``
+
+  const visitorInvite = inviteFor(visitorEmail)
   let r = await resend.emails.send({
     from: FROM,
     to: visitorEmail,
     subject: `Your appointment with ${bizName} is confirmed`,
-    html: `<p>Hi ${visitorName},</p><p>Your appointment with <strong>${bizName}</strong> is confirmed for:</p><p><strong>${whenLabel}</strong></p><p>A calendar invite is attached — open it to add this to your calendar.</p><p>See you then!</p>`,
-    attachments: [icsAttachment],
+    html: `<p>Hi ${visitorName},</p><p>Your appointment with <strong>${bizName}</strong> is confirmed for:</p><p><strong>${whenLabel}</strong></p>${visitorLine}<p>See you then!</p>`,
+    ...(visitorInvite ? { attachments: [visitorInvite] } : {}),
   })
   if (r.error) throw new Error(r.error.message)
 
@@ -47,12 +77,13 @@ export async function notifyBooking(
     const { data } = await getSupabaseAdmin().auth.admin.getUserById(bot.user_id)
     const ownerEmail = data?.user?.email
     if (ownerEmail) {
+      const ownerInvite = inviteFor(ownerEmail)
       r = await resend.emails.send({
         from: FROM,
         to: ownerEmail,
         subject: `New booking: ${visitorName} — ${whenLabel}`,
-        html: `<p>New appointment booked via your Nexara bot:</p><p><strong>${visitorName}</strong> (${visitorEmail})</p><p><strong>When:</strong> ${whenLabel}</p><p><strong>Note:</strong> ${note || '(none)'}</p><p>A calendar invite is attached — open it to add this to your calendar.</p><p><a href="${baseUrl()}/dashboard">View in your dashboard →</a></p>`,
-        attachments: [icsAttachment],
+        html: `<p>New appointment booked via your Nexara bot:</p><p><strong>${visitorName}</strong> (${visitorEmail})</p><p><strong>When:</strong> ${whenLabel}</p><p><strong>Note:</strong> ${note || '(none)'}</p>${ownerLine}<p><a href="${baseUrl()}/dashboard">View in your dashboard →</a></p>`,
+        ...(ownerInvite ? { attachments: [ownerInvite] } : {}),
       })
       if (r.error) throw new Error(r.error.message)
     }
