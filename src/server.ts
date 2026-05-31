@@ -15,6 +15,8 @@ import { getSubscription, setPlan } from './billing'
 import { checkLimit, incrementUsage } from './usage'
 import { notifyOwnerOfLead } from './lead-notify'
 import { crawlSite } from './crawl'
+import { getAvailability, upsertAvailability, getAvailableSlots, createBooking, getBookings, Availability } from './scheduling'
+import { notifyBooking } from './booking-notify'
 
 const app = express()
 
@@ -165,6 +167,52 @@ app.post('/api/crawl', requireAuth, async (req: AuthedRequest, res) => {
   }
 })
 
+// Owner: read their bot's availability (null if no bot)
+app.get('/api/availability', requireAuth, async (req: AuthedRequest, res) => {
+  try {
+    const bot = await getBotByUser(req.userId!)
+    if (!bot) return res.json({ availability: null })
+    const a = await getAvailability(bot.id)
+    res.json({ availability: a })
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
+  }
+})
+
+// Owner: save availability
+app.put('/api/availability', requireAuth, async (req: AuthedRequest, res) => {
+  const b = req.body ?? {}
+  const a: Availability = {
+    enabled: Boolean(b.enabled),
+    timezone: typeof b.timezone === 'string' && b.timezone.trim() ? b.timezone.trim() : 'America/New_York',
+    days: Array.isArray(b.days) ? b.days.filter((n: unknown) => typeof n === 'number' && n >= 1 && n <= 7) : [1, 2, 3, 4, 5],
+    open_time: typeof b.open_time === 'string' ? b.open_time : '09:00',
+    close_time: typeof b.close_time === 'string' ? b.close_time : '17:00',
+    slot_minutes: typeof b.slot_minutes === 'number' ? b.slot_minutes : 30,
+    window_days: typeof b.window_days === 'number' ? b.window_days : 30,
+  }
+  try {
+    const bot = await getBotByUser(req.userId!)
+    if (!bot) return res.status(400).json({ error: 'Create your bot first' })
+    const saved = await upsertAvailability(bot.id, a)
+    res.json({ availability: saved })
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
+  }
+})
+
+// Owner: upcoming bookings
+app.get('/api/bookings', requireAuth, async (req: AuthedRequest, res) => {
+  try {
+    const bot = await getBotByUser(req.userId!)
+    if (!bot) return res.json({ bookings: [] })
+    const bookings = await getBookings(bot.id)
+    res.json({ bookings })
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
+  }
+})
+
 // Owner: current plan + usage
 app.get('/api/account', requireAuth, async (req: AuthedRequest, res) => {
   try {
@@ -207,6 +255,45 @@ function allowCors(res: import('express').Response) {
 }
 app.options('/api/chat', (_req, res) => { allowCors(res); res.sendStatus(204) })
 app.options('/api/lead', (_req, res) => { allowCors(res); res.sendStatus(204) })
+app.options('/api/slots', (_req, res) => { allowCors(res); res.sendStatus(204) })
+app.options('/api/book', (_req, res) => { allowCors(res); res.sendStatus(204) })
+
+// Public: available appointment slots for a bot
+app.get('/api/slots', async (req, res) => {
+  allowCors(res)
+  const botId = typeof req.query.botId === 'string' ? req.query.botId : ''
+  if (!botId) return res.status(400).json({ error: 'botId is required' })
+  try {
+    const bot = await getBotById(botId)
+    if (!bot) return res.status(404).json({ error: 'Bot not found' })
+    const result = await getAvailableSlots(botId)
+    res.json(result)
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
+  }
+})
+
+// Public: book an appointment
+app.post('/api/book', async (req, res) => {
+  allowCors(res)
+  const { botId, start, name, email, note } = req.body ?? {}
+  const emailOk = typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  if (!botId || typeof start !== 'string' || typeof name !== 'string' || !name.trim() || !emailOk) {
+    return res.status(400).json({ error: 'botId, start, name, and a valid email are required' })
+  }
+  try {
+    const bot = await getBotById(botId)
+    if (!bot) return res.status(404).json({ error: 'Bot not found' })
+    const result = await createBooking(botId, start, name.trim(), email, typeof note === 'string' ? note : '')
+    if ('error' in result) return res.status(409).json({ error: result.error })
+    const label = new Date(start).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+    notifyBooking(botId, label, email, name.trim(), typeof note === 'string' ? note : '')
+      .catch(e => console.error('[booking-notify] failed:', e))
+    res.json({ ok: true })
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
+  }
+})
 
 // Public: a widget fetches its owner's styling (no knowledge/user_id exposed)
 app.get('/api/bot-style', async (req, res) => {
@@ -222,7 +309,12 @@ app.get('/api/bot-style', async (req, res) => {
       const sub = await getSubscription(bot.user_id)
       showBranding = sub.plan !== 'business'
     } catch { /* keep branding on error */ }
-    res.json({ name: bot.name, accentColor: bot.accent_color, headerText: bot.header_text, showBranding })
+    let bookingEnabled = false
+    try {
+      const a = await getAvailability(botId)
+      bookingEnabled = a?.enabled === true
+    } catch { /* default false */ }
+    res.json({ name: bot.name, accentColor: bot.accent_color, headerText: bot.header_text, showBranding, bookingEnabled })
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
   }
