@@ -7,6 +7,7 @@ export interface Bot {
   user_id: string
   accent_color: string
   header_text: string
+  auto_followup: boolean
 }
 
 export interface BotStyle {
@@ -15,7 +16,7 @@ export interface BotStyle {
   header_text: string
 }
 
-const SELECT_FULL = 'id, name, knowledge, user_id, accent_color, header_text'
+const SELECT_FULL = 'id, name, knowledge, user_id, accent_color, header_text, auto_followup'
 
 export async function getBotByUser(userId: string): Promise<Bot | null> {
   const { data, error } = await getSupabaseAdmin()
@@ -62,12 +63,13 @@ export async function upsertBot(
   name: string,
   knowledge: string,
   accentColor: string,
-  headerText: string
+  headerText: string,
+  autoFollowup: boolean
 ): Promise<Bot> {
   const { data, error } = await getSupabaseAdmin()
     .from('bots')
     .upsert(
-      { user_id: userId, name, knowledge, accent_color: accentColor, header_text: headerText },
+      { user_id: userId, name, knowledge, accent_color: accentColor, header_text: headerText, auto_followup: autoFollowup },
       { onConflict: 'user_id' }
     )
     .select(SELECT_FULL)

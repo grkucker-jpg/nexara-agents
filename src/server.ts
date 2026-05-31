@@ -14,6 +14,7 @@ import { createCheckoutSession, createPortalSession, verifyWebhook, createWebsit
 import { getSubscription, setPlan } from './billing'
 import { checkLimit, incrementUsage } from './usage'
 import { notifyOwnerOfLead } from './lead-notify'
+import { sendLeadFollowup } from './lead-followup'
 import { crawlSite } from './crawl'
 import { getAvailability, upsertAvailability, getAvailableSlots, createBooking, getBookings, getBookingsForFeed, Availability } from './scheduling'
 import { notifyBooking } from './booking-notify'
@@ -139,14 +140,15 @@ app.get('/api/bot', requireAuth, async (req: AuthedRequest, res) => {
 
 // Owner: save (create/update) their bot config
 app.put('/api/bot', requireAuth, async (req: AuthedRequest, res) => {
-  const { name, knowledge, accentColor, headerText } = req.body ?? {}
+  const { name, knowledge, accentColor, headerText, autoFollowup } = req.body ?? {}
   if (typeof name !== 'string' || typeof knowledge !== 'string') {
     return res.status(400).json({ error: 'name and knowledge are required' })
   }
   const color = typeof accentColor === 'string' && accentColor.trim() ? accentColor.trim() : '#7C3AED'
   const header = typeof headerText === 'string' && headerText.trim() ? headerText.trim() : 'Chat with us'
+  const followup = typeof autoFollowup === 'boolean' ? autoFollowup : true
   try {
-    const bot = await upsertBot(req.userId!, name.trim() || 'Support Bot', knowledge, color, header)
+    const bot = await upsertBot(req.userId!, name.trim() || 'Support Bot', knowledge, color, header, followup)
     res.json({ bot })
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
@@ -433,6 +435,10 @@ app.post('/api/lead', async (req, res) => {
     // Best-effort: notify the owner. Never blocks or fails the lead capture.
     notifyOwnerOfLead(bot.user_id, email, leadMessage).catch(err =>
       console.error('[lead-notify] failed:', err)
+    )
+    // Best-effort: AI-draft + send a follow-up to the visitor (gated on bot.auto_followup).
+    sendLeadFollowup(bot, email, leadMessage).catch(err =>
+      console.error('[lead-followup] failed:', err)
     )
     res.json({ ok: true })
   } catch (err) {

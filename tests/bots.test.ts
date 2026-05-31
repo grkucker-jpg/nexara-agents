@@ -16,7 +16,7 @@ vi.mock('../src/supabase', () => ({
 
 import { getBotByUser, upsertBot, getBotById, getBotStyle } from '../src/bots'
 
-const FULL = { id: 'bot-1', name: 'Acme', knowledge: 'K', user_id: 'user-1', accent_color: '#7C3AED', header_text: 'Chat with us' }
+const FULL = { id: 'bot-1', name: 'Acme', knowledge: 'K', user_id: 'user-1', accent_color: '#7C3AED', header_text: 'Chat with us', auto_followup: true }
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -64,9 +64,9 @@ describe('getBotStyle', () => {
 
 describe('upsertBot', () => {
   it('upserts the bot row with all fields on user_id conflict', async () => {
-    await upsertBot('user-1', 'Acme', 'some knowledge', '#123456', 'Talk to Acme')
+    await upsertBot('user-1', 'Acme', 'some knowledge', '#123456', 'Talk to Acme', true)
     expect(mockUpsert).toHaveBeenCalledWith(
-      { user_id: 'user-1', name: 'Acme', knowledge: 'some knowledge', accent_color: '#123456', header_text: 'Talk to Acme' },
+      { user_id: 'user-1', name: 'Acme', knowledge: 'some knowledge', accent_color: '#123456', header_text: 'Talk to Acme', auto_followup: true },
       { onConflict: 'user_id' }
     )
   })
