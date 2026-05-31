@@ -19,11 +19,12 @@ beforeEach(() => {
   process.env.STRIPE_SECRET_KEY = 'sk_test_x'
   process.env.STRIPE_PRICE_ID = 'price_x'
   process.env.STRIPE_PRICE_ID_BUSINESS = 'price_biz'
+  process.env.STRIPE_PRICE_WEBSITE = 'price_web'
   process.env.STRIPE_WEBHOOK_SECRET = 'whsec_x'
   process.env.PUBLIC_URL = 'https://nexara.example'
 })
 
-import { createCheckoutSession, createPortalSession, verifyWebhook } from '../src/stripe'
+import { createCheckoutSession, createPortalSession, verifyWebhook, createWebsiteCheckoutSession } from '../src/stripe'
 
 describe('createCheckoutSession', () => {
   it('creates a Pro subscription checkout session for the pro price with user reference', async () => {
@@ -59,6 +60,20 @@ describe('createPortalSession', () => {
     const url = await createPortalSession('cus_123')
     expect(url).toBe('https://portal/x')
     expect(mockPortalCreate.mock.calls[0][0].customer).toBe('cus_123')
+  })
+})
+
+describe('createWebsiteCheckoutSession', () => {
+  it('creates a one-time payment session with website metadata', async () => {
+    mockCheckoutCreate.mockResolvedValueOnce({ id: 'cs_web_1', url: 'https://checkout/web' })
+    const r = await createWebsiteCheckoutSession('ord_1', 'pat@x.com')
+    expect(r).toEqual({ url: 'https://checkout/web', sessionId: 'cs_web_1' })
+    const arg = mockCheckoutCreate.mock.calls[0][0]
+    expect(arg.mode).toBe('payment')
+    expect(arg.line_items[0]).toEqual({ price: 'price_web', quantity: 1 })
+    expect(arg.customer_email).toBe('pat@x.com')
+    expect(arg.metadata).toEqual({ type: 'website_order', order_id: 'ord_1' })
+    expect(arg.success_url).toContain('/websites?ordered=1')
   })
 })
 
