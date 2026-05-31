@@ -32,7 +32,7 @@ export async function sendLeadFollowup(bot: Bot, leadEmail: string, leadMessage:
   const { error } = await resend.emails.send({
     from: FROM,
     to: leadEmail,
-    ...(ownerEmail ? { reply_to: ownerEmail } : {}),
+    ...(ownerEmail ? { replyTo: ownerEmail } : {}),
     subject: `Thanks for reaching out to ${bot.name}`,
     html: `<p>${body.replace(/\n/g, '<br>')}</p>`,
   })

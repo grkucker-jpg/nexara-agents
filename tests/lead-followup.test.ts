@@ -35,7 +35,7 @@ describe('sendLeadFollowup', () => {
     expect(sys.content).toContain('Hours: 9-5 Mon-Fri.')
     const arg = mockSend.mock.calls[0][0]
     expect(arg.to).toBe('visitor@x.com')
-    expect(arg.reply_to).toBe('owner@biz.com')
+    expect(arg.replyTo).toBe('owner@biz.com')
     expect(arg.subject).toContain('Pampered Paw')
     expect(arg.html).toContain('open 9-5')
   })
