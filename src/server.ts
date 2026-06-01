@@ -82,6 +82,7 @@ app.get('/dashboard', (_req, res) => res.sendFile(path.join(__dirname, '../publi
 app.get('/demo', (_req, res) => res.sendFile(path.join(__dirname, '../public/demo.html')))
 app.get('/websites', (_req, res) => res.sendFile(path.join(__dirname, '../public/websites.html')))
 app.get('/video', (_req, res) => res.sendFile(path.join(__dirname, '../public/video.html')))
+app.get('/demos/ridgeline', (_req, res) => res.sendFile(path.join(__dirname, '../public/demos/ridgeline-cellars.html')))
 app.get('/privacy', (_req, res) => res.sendFile(path.join(__dirname, '../public/privacy.html')))
 app.get('/terms', (_req, res) => res.sendFile(path.join(__dirname, '../public/terms.html')))
 app.get('/widget.js', (_req, res) => {

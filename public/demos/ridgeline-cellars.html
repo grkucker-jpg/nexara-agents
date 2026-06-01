@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ridgeline Cellars — Napa Valley</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --void:     #0B0907;
+            --deep:     #111009;
+            --char:     #181511;
+            --card:     #1E1A15;
+            --gold:     #C9A455;
+            --gold-lt:  #E4C87A;
+            --gold-dk:  #8B6B2C;
+            --gold-dim: rgba(201,164,85,0.12);
+            --cream:    #F0E6D0;
+            --cream-dk: #A89878;
+            --line:     rgba(201,164,85,0.2);
+            --line-lt:  rgba(201,164,85,0.07);
+
+            --display:  'Cinzel Decorative', serif;
+            --heading:  'Cormorant Garamond', Georgia, serif;
+            --label:    'Cinzel', serif;
+            --body:     'EB Garamond', Georgia, serif;
+
+            --max: 1180px;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--void);
+            color: var(--cream);
+            font-family: var(--body);
+            font-size: 18px;
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* Grain overlay */
+        body::after {
+            content: '';
+            position: fixed; inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            opacity: 0.035; pointer-events: none; z-index: 9998;
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--void); }
+        ::-webkit-scrollbar-thumb { background: var(--gold-dk); border-radius: 3px; }
+
+        /* ===== NAV ===== */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+            padding: 28px 64px;
+            display: flex; align-items: center; justify-content: space-between;
+            transition: all 0.5s ease;
+        }
+        nav.scrolled {
+            padding: 18px 64px;
+            background: rgba(11,9,7,0.96);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .nav-logo {
+            font-family: var(--label);
+            font-size: 0.78rem; font-weight: 600;
+            letter-spacing: 0.28em; text-transform: uppercase;
+            color: var(--gold); text-decoration: none;
+        }
+
+        .nav-links { display: flex; gap: 44px; list-style: none; align-items: center; }
+        .nav-links a {
+            font-family: var(--label);
+            font-size: 0.6rem; font-weight: 400;
+            letter-spacing: 0.2em; text-transform: uppercase;
+            color: var(--cream-dk); text-decoration: none;
+            transition: color 0.25s;
+        }
+        .nav-links a:hover { color: var(--gold); }
+
+        .nav-btn {
+            font-family: var(--label) !important;
+            font-size: 0.6rem !important; letter-spacing: 0.18em !important;
+            color: var(--gold) !important;
+            border: 1px solid var(--line);
+            padding: 11px 24px;
+            transition: all 0.3s !important;
+        }
+        .nav-btn:hover { border-color: var(--gold) !important; background: var(--gold-dim); }
+
+        /* ===== HERO ===== */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            text-align: center; padding: 130px 40px 100px;
+            overflow: hidden;
+            background-image: url('https://images.unsplash.com/photo-1474722883778-792e7990302f?w=1920&q=85&fit=crop');
+            background-size: cover;
+            background-position: center 40%;
+        }
+
+        .hero-atmosphere {
+            position: absolute; inset: 0;
+            background:
+                linear-gradient(to bottom, rgba(11,9,7,0.62) 0%, rgba(11,9,7,0.38) 45%, rgba(11,9,7,0.75) 100%),
+                radial-gradient(ellipse 60% 55% at 50% 35%, rgba(201,164,85,0.08) 0%, transparent 65%);
+        }
+
+        /* Architectural grid lines */
+        .hero-grid {
+            position: absolute; inset: 0; pointer-events: none;
+        }
+        .hg { position: absolute; background: var(--line-lt); }
+        .hg-h1 { top: 16%; left: 0; right: 0; height: 1px; }
+        .hg-h2 { bottom: 16%; left: 0; right: 0; height: 1px; }
+        .hg-v1 { top: 0; bottom: 0; left: 10%; width: 1px; }
+        .hg-v2 { top: 0; bottom: 0; right: 10%; width: 1px; }
+
+        .hero-inner { position: relative; z-index: 2; }
+
+        .hero-estate {
+            font-family: var(--label);
+            font-size: 0.6rem; letter-spacing: 0.38em;
+            text-transform: uppercase; color: var(--gold);
+            display: flex; align-items: center; gap: 18px; justify-content: center;
+            margin-bottom: 36px;
+            opacity: 0; animation: aFadeIn 1.1s ease forwards 0.3s;
+        }
+        .hero-estate span { display: block; width: 36px; height: 1px; background: var(--gold-dk); }
+
+        .hero-name {
+            font-family: var(--display);
+            font-size: clamp(2.6rem, 6.5vw, 6rem);
+            font-weight: 700; color: var(--cream);
+            letter-spacing: 0.06em; line-height: 1.08;
+            margin-bottom: 0;
+            opacity: 0; animation: aFadeUp 1.1s ease forwards 0.5s;
+        }
+
+        /* Ornamental divider */
+        .divider {
+            display: flex; align-items: center; justify-content: center; gap: 14px;
+            margin: 32px auto;
+        }
+        .div-line { width: 56px; height: 1px; background: var(--gold-dk); }
+        .div-dia  { width: 7px; height: 7px; border: 1px solid var(--gold); transform: rotate(45deg); }
+        .div-dot  { width: 3px; height: 3px; background: var(--gold); border-radius: 50%; }
+
+        .hero-divider { opacity: 0; animation: aFadeIn 1s ease forwards 0.9s; }
+
+        .hero-tagline {
+            font-family: var(--heading);
+            font-size: clamp(1.25rem, 2.4vw, 1.9rem);
+            font-style: italic; font-weight: 300;
+            color: var(--cream-dk); max-width: 560px;
+            margin: 0 auto 52px; line-height: 1.55;
+            opacity: 0; animation: aFadeUp 1.1s ease forwards 1.1s;
+        }
+
+        .hero-ctas {
+            display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;
+            opacity: 0; animation: aFadeUp 1.1s ease forwards 1.3s;
+        }
+
+        .btn-gold {
+            font-family: var(--label);
+            font-size: 0.6rem; letter-spacing: 0.22em; text-transform: uppercase;
+            text-decoration: none; color: var(--void); background: var(--gold);
+            padding: 17px 44px; display: inline-block;
+            position: relative; overflow: hidden;
+            transition: background 0.35s ease;
+        }
+        .btn-gold::before {
+            content: ''; position: absolute;
+            top: 0; left: -100%; bottom: 0; width: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        .btn-gold:hover { background: var(--gold-lt); }
+        .btn-gold:hover::before { left: 100%; }
+
+        .btn-ghost {
+            font-family: var(--label);
+            font-size: 0.6rem; letter-spacing: 0.22em; text-transform: uppercase;
+            text-decoration: none; color: var(--gold);
+            border: 1px solid var(--line); padding: 17px 44px;
+            display: inline-block; transition: all 0.3s;
+        }
+        .btn-ghost:hover { border-color: var(--gold); background: var(--gold-dim); }
+
+        .hero-scroll {
+            position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%);
+            display: flex; flex-direction: column; align-items: center; gap: 14px;
+            opacity: 0; animation: aFadeIn 1s ease forwards 1.8s;
+        }
+        .scroll-word {
+            font-family: var(--label);
+            font-size: 0.52rem; letter-spacing: 0.32em; text-transform: uppercase;
+            color: var(--gold-dk);
+        }
+        .scroll-track {
+            width: 1px; height: 52px;
+            background: rgba(201,164,85,0.2); position: relative; overflow: hidden;
+        }
+        .scroll-track::after {
+            content: ''; position: absolute; top: -100%; left: 0; width: 100%; height: 100%;
+            background: var(--gold); animation: aScrollBar 2s ease-in-out infinite;
+        }
+        @keyframes aScrollBar { 0% { top:-100%; } 100% { top:100%; } }
+
+        /* ===== SHARED ===== */
+        section { padding: 130px 64px; }
+        .contain { max-width: var(--max); margin: 0 auto; }
+
+        .sec-label {
+            font-family: var(--label);
+            font-size: 0.58rem; letter-spacing: 0.3em; text-transform: uppercase;
+            color: var(--gold);
+            display: flex; align-items: center; gap: 14px; margin-bottom: 20px;
+        }
+        .sec-label::before { content: ''; display: block; width: 24px; height: 1px; background: var(--gold-dk); }
+
+        .sec-title {
+            font-family: var(--heading);
+            font-size: clamp(2.2rem, 3.8vw, 3.6rem);
+            font-weight: 400; line-height: 1.1; color: var(--cream);
+        }
+        .sec-title em { font-style: italic; color: var(--gold-lt); }
+
+        .orn { display: flex; align-items: center; gap: 14px; margin: 28px 0; }
+        .orn-line { flex: 1; height: 1px; background: var(--line); }
+        .orn-dia  { width: 9px; height: 9px; border: 1px solid var(--gold-dk); transform: rotate(45deg); flex-shrink:0; }
+        .orn-dot  { width: 4px; height: 4px; background: var(--gold); transform: rotate(45deg); flex-shrink:0; }
+
+        /* ===== ABOUT ===== */
+        .about { background: var(--deep); }
+
+        .about-grid {
+            display: grid; grid-template-columns: 1fr 1.25fr;
+            gap: 100px; align-items: center;
+        }
+
+        /* Estate illustration frame */
+        .estate-frame {
+            position: relative;
+        }
+        .frame-inner {
+            aspect-ratio: 3/4; background: var(--char);
+            border: 1px solid var(--line); position: relative; overflow: hidden;
+        }
+        .frame-scene {
+            position: absolute; inset: 0;
+            background: linear-gradient(180deg, #0e0d0a 0%, #13100a 45%, #1a1508 70%, #0b0907 100%);
+        }
+
+        /* Stylized vineyard SVG */
+        .frame-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+        .frame-glow {
+            position: absolute; top: 18%; left: 50%; transform: translateX(-50%);
+            width: 70px; height: 70px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(201,164,85,0.35) 0%, transparent 70%);
+            box-shadow: 0 0 80px rgba(201,164,85,0.12), 0 0 160px rgba(201,164,85,0.06);
+        }
+        .frame-footer {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            border-top: 1px solid var(--line); padding: 16px 20px;
+            background: rgba(11,9,7,0.4);
+            font-family: var(--label); font-size: 0.56rem;
+            letter-spacing: 0.22em; text-transform: uppercase;
+            color: var(--gold-dk);
+            display: flex; justify-content: space-between;
+        }
+
+        /* Corner brackets */
+        .bracket { position: absolute; width: 22px; height: 22px; }
+        .bracket::before, .bracket::after { content: ''; position: absolute; background: var(--gold); }
+        .bracket::before { width: 100%; height: 1px; top: 0; left: 0; }
+        .bracket::after  { width: 1px; height: 100%; top: 0; left: 0; }
+        .b-tl { top: -9px; left: -9px; }
+        .b-tr { top: -9px; right: -9px; transform: scaleX(-1); }
+        .b-bl { bottom: -9px; left: -9px; transform: scaleY(-1); }
+        .b-br { bottom: -9px; right: -9px; transform: scale(-1); }
+
+        .est-year {
+            position: absolute; top: -16px; right: -16px;
+            font-family: var(--heading); font-size: 7rem; font-weight: 500;
+            color: rgba(201,164,85,0.05); line-height: 1;
+            pointer-events: none; user-select: none;
+        }
+
+        .about-quote {
+            font-family: var(--heading);
+            font-size: clamp(1.4rem, 2.2vw, 1.85rem);
+            font-style: italic; font-weight: 300;
+            color: var(--cream); line-height: 1.5;
+            margin: 32px 0; padding-left: 28px;
+            border-left: 2px solid var(--gold-dk);
+        }
+
+        .about-body {
+            font-size: 1rem; color: var(--cream-dk);
+            line-height: 1.9; margin-bottom: 18px;
+        }
+
+        .stats {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            margin-top: 52px;
+            border: 1px solid var(--line); gap: 1px; background: var(--line);
+        }
+        .stat {
+            background: var(--deep);
+            padding: 26px 18px; text-align: center;
+        }
+        .stat-n {
+            font-family: var(--heading);
+            font-size: 2.4rem; font-weight: 500;
+            color: var(--gold); display: block; line-height: 1; margin-bottom: 8px;
+        }
+        .stat-l {
+            font-family: var(--label);
+            font-size: 0.54rem; letter-spacing: 0.2em; text-transform: uppercase;
+            color: var(--cream-dk);
+        }
+
+        /* ===== WINES ===== */
+        .wines { background: var(--void); }
+
+        .wines-hd { text-align: center; margin-bottom: 72px; }
+        .wines-hd .orn { justify-content: center; max-width: 280px; margin: 28px auto; }
+        .wines-hd p { color: var(--cream-dk); font-size: 0.98rem; max-width: 480px; margin: 0 auto; }
+
+        .wines-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            border: 1px solid var(--line); gap: 1px; background: var(--line);
+        }
+
+        .wine-card {
+            background: var(--char); padding: 0 0 40px;
+            position: relative; overflow: hidden;
+            transition: background 0.4s ease;
+        }
+
+        .wine-photo {
+            position: relative; height: 220px; overflow: hidden; margin-bottom: 36px;
+        }
+        .wine-photo img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+        .wine-card:hover .wine-photo img { transform: scale(1.04); }
+        .wine-photo-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to bottom, rgba(11,9,7,0.15) 0%, rgba(24,21,17,0.9) 100%);
+        }
+
+        .wine-card-body { padding: 0 40px; }
+        .wine-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, transparent, var(--gold-dk), var(--gold), var(--gold-dk), transparent);
+            opacity: 0; transition: opacity 0.4s ease;
+        }
+        .wine-card:hover { background: var(--card); }
+        .wine-card:hover::before { opacity: 1; }
+
+        .wine-yr-bg {
+            position: absolute; bottom: -24px; right: -8px;
+            font-family: var(--heading); font-size: 8rem; font-weight: 500;
+            color: rgba(201,164,85,0.04); line-height: 1;
+            pointer-events: none; user-select: none;
+            transition: color 0.4s ease;
+        }
+        .wine-card:hover .wine-yr-bg { color: rgba(201,164,85,0.08); }
+
+        .wine-variety {
+            font-family: var(--label);
+            font-size: 0.56rem; letter-spacing: 0.28em;
+            text-transform: uppercase; color: var(--gold); margin-bottom: 14px;
+        }
+        .wine-name {
+            font-family: var(--heading);
+            font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+            font-weight: 400; color: var(--cream); line-height: 1.1; margin-bottom: 6px;
+        }
+        .wine-vin {
+            font-family: var(--heading); font-style: italic;
+            font-size: 0.92rem; color: var(--cream-dk); margin-bottom: 28px;
+        }
+        .wine-rule { height: 1px; background: var(--line); margin-bottom: 24px; }
+        .wine-notes-lbl {
+            font-family: var(--label); font-size: 0.52rem;
+            letter-spacing: 0.22em; text-transform: uppercase;
+            color: var(--gold-dk); margin-bottom: 10px;
+        }
+        .wine-notes { font-size: 0.92rem; color: var(--cream-dk); line-height: 1.85; margin-bottom: 36px; }
+        .wine-foot {
+            display: flex; align-items: flex-end; justify-content: space-between;
+            border-top: 1px solid var(--line); padding-top: 24px;
+        }
+        .wine-price-lbl {
+            font-family: var(--label); font-size: 0.52rem;
+            letter-spacing: 0.14em; text-transform: uppercase;
+            color: var(--cream-dk); display: block; margin-bottom: 4px;
+        }
+        .wine-price {
+            font-family: var(--heading); font-size: 1.9rem; font-weight: 500; color: var(--gold);
+        }
+        .wine-order {
+            font-family: var(--label); font-size: 0.56rem;
+            letter-spacing: 0.18em; text-transform: uppercase;
+            color: var(--gold); text-decoration: none;
+            border: 1px solid var(--line); padding: 10px 18px;
+            transition: all 0.3s;
+        }
+        .wine-order:hover { border-color: var(--gold); background: var(--gold-dim); }
+
+        /* ===== VISIT ===== */
+        .visit { background: var(--deep); }
+        .visit-grid {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 100px; align-items: start;
+        }
+
+        /* Visit photo */
+        .map-frame {
+            aspect-ratio: 4/5; background: var(--char);
+            border: 1px solid var(--line);
+            position: relative; overflow: hidden;
+        }
+        .map-frame img { transition: transform 0.7s ease; }
+        .map-frame:hover img { transform: scale(1.03); }
+
+        /* unused but kept for reference */
+        .map-label {
+            background: var(--gold); color: var(--void);
+            font-family: var(--label); font-size: 0.52rem;
+            letter-spacing: 0.12em; padding: 5px 12px;
+            margin-top: 10px; white-space: nowrap;
+        }
+
+        .addr-lbl {
+            font-family: var(--label); font-size: 0.58rem;
+            letter-spacing: 0.22em; text-transform: uppercase;
+            color: var(--gold); margin-bottom: 10px; display: block;
+        }
+        .addr-txt {
+            font-family: var(--heading); font-size: 1.15rem;
+            color: var(--cream); line-height: 1.65; margin-bottom: 36px;
+        }
+
+        .hours-table {
+            border: 1px solid var(--line); overflow: hidden; margin-bottom: 28px;
+        }
+        .hours-head {
+            background: var(--gold-dim); border-bottom: 1px solid var(--line);
+            padding: 14px 24px;
+            font-family: var(--label); font-size: 0.58rem;
+            letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold);
+        }
+        .hours-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 24px; border-bottom: 1px solid var(--line-lt);
+        }
+        .hours-row:last-child { border-bottom: none; }
+        .hours-day {
+            font-family: var(--label); font-size: 0.6rem;
+            letter-spacing: 0.1em; text-transform: uppercase; color: var(--cream-dk);
+        }
+        .hours-time {
+            font-family: var(--heading); font-style: italic;
+            font-size: 0.95rem; color: var(--cream);
+        }
+        .closed { color: var(--gold-dk) !important; }
+
+        .visit-note {
+            font-size: 0.9rem; color: var(--cream-dk); line-height: 1.75;
+            font-style: italic; padding-left: 20px;
+            border-left: 1px solid var(--gold-dk); margin-bottom: 36px;
+        }
+
+        /* ===== CONTACT ===== */
+        .contact { background: var(--void); }
+        .contact-inner { max-width: 660px; margin: 0 auto; text-align: center; }
+        .contact-sub {
+            font-size: 1rem; color: var(--cream-dk); line-height: 1.85;
+            margin: 24px 0 52px;
+        }
+
+        .form-g { margin-bottom: 28px; text-align: left; position: relative; }
+        .form-lbl {
+            font-family: var(--label); font-size: 0.54rem;
+            letter-spacing: 0.22em; text-transform: uppercase;
+            color: var(--gold-dk); display: block; margin-bottom: 10px;
+        }
+        .form-inp {
+            width: 100%; background: transparent;
+            border: none; border-bottom: 1px solid var(--line);
+            padding: 12px 0; font-family: var(--body);
+            font-size: 1rem; color: var(--cream); outline: none;
+            transition: border-color 0.3s;
+        }
+        .form-inp::placeholder { color: var(--cream-dk); opacity: 0.4; }
+        .form-inp:focus { border-color: var(--gold); }
+        .form-sel {
+            width: 100%; background: var(--char); border: 1px solid var(--line);
+            padding: 12px 16px; font-family: var(--body);
+            font-size: 1rem; color: var(--cream);
+            outline: none; cursor: pointer; appearance: none;
+            transition: border-color 0.3s;
+        }
+        .form-sel:focus { border-color: var(--gold); }
+        .form-sel option { background: var(--char); }
+
+        .form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+
+        .form-submit {
+            font-family: var(--label); font-size: 0.6rem;
+            letter-spacing: 0.22em; text-transform: uppercase;
+            color: var(--void); background: var(--gold);
+            border: none; cursor: pointer; padding: 18px 56px;
+            margin-top: 12px;
+            position: relative; overflow: hidden;
+            transition: background 0.35s ease;
+        }
+        .form-submit::before {
+            content: ''; position: absolute;
+            top: 0; left: -100%; bottom: 0; width: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+            transition: left 0.5s ease;
+        }
+        .form-submit:hover { background: var(--gold-lt); }
+        .form-submit:hover::before { left: 100%; }
+
+        .form-note { font-size: 0.8rem; color: var(--cream-dk); margin-top: 18px; font-style: italic; opacity: 0.6; }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background: var(--deep);
+            border-top: 1px solid var(--line);
+            padding: 72px 64px 48px;
+        }
+        .ft-grid {
+            max-width: var(--max); margin: 0 auto;
+            display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr;
+            gap: 64px; margin-bottom: 64px;
+        }
+        .ft-logo {
+            font-family: var(--display); font-size: 1rem; font-weight: 700;
+            letter-spacing: 0.06em; color: var(--gold); margin-bottom: 14px;
+        }
+        .ft-tag { font-size: 0.88rem; color: var(--cream-dk); font-style: italic; line-height: 1.7; }
+        .ft-col-h {
+            font-family: var(--label); font-size: 0.55rem;
+            letter-spacing: 0.25em; text-transform: uppercase;
+            color: var(--gold); margin-bottom: 20px;
+        }
+        .ft-links { list-style: none; }
+        .ft-links li { margin-bottom: 12px; }
+        .ft-links a {
+            font-size: 0.86rem; color: var(--cream-dk);
+            text-decoration: none; transition: color 0.2s;
+        }
+        .ft-links a:hover { color: var(--cream); }
+
+        .ft-bottom {
+            max-width: var(--max); margin: 0 auto;
+            border-top: 1px solid var(--line-lt); padding-top: 32px;
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 16px;
+        }
+        .ft-copy {
+            font-family: var(--label); font-size: 0.56rem;
+            letter-spacing: 0.14em; text-transform: uppercase;
+            color: var(--cream-dk); opacity: 0.45;
+        }
+        .ft-legal { display: flex; gap: 28px; }
+        .ft-legal a {
+            font-family: var(--label); font-size: 0.56rem;
+            letter-spacing: 0.12em; text-transform: uppercase;
+            color: var(--cream-dk); text-decoration: none;
+            opacity: 0.4; transition: opacity 0.2s;
+        }
+        .ft-legal a:hover { opacity: 0.9; }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes aFadeIn { from { opacity:0; } to { opacity:1; } }
+        @keyframes aFadeUp  { from { opacity:0; transform:translateY(28px); } to { opacity:1; transform:translateY(0); } }
+
+        .reveal {
+            opacity: 0; transform: translateY(40px);
+            transition: opacity 0.95s cubic-bezier(.25,.46,.45,.94), transform 0.95s cubic-bezier(.25,.46,.45,.94);
+        }
+        .reveal.in { opacity: 1; transform: translateY(0); }
+        .d1 { transition-delay: 0.1s; }
+        .d2 { transition-delay: 0.22s; }
+        .d3 { transition-delay: 0.35s; }
+        .d4 { transition-delay: 0.5s; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            section { padding: 90px 40px; }
+            nav, nav.scrolled { padding-left: 40px; padding-right: 40px; }
+            .about-grid  { grid-template-columns: 1fr; gap: 64px; }
+            .visit-grid  { grid-template-columns: 1fr; gap: 60px; }
+            .wines-grid  { grid-template-columns: 1fr; }
+            footer       { padding: 64px 40px 40px; }
+            .ft-grid     { grid-template-columns: 1fr 1fr; gap: 44px; }
+        }
+
+        @media (max-width: 680px) {
+            nav, nav.scrolled { padding: 18px 24px; }
+            .nav-links { display: none; }
+            section { padding: 80px 24px; }
+            .hero   { padding: 110px 24px 90px; }
+            .form-2col { grid-template-columns: 1fr; gap: 24px; }
+            footer  { padding: 60px 24px 36px; }
+            .ft-grid { grid-template-columns: 1fr; gap: 40px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+    <a href="#" class="nav-logo">Ridgeline Cellars</a>
+    <ul class="nav-links">
+        <li><a href="#about">Our Story</a></li>
+        <li><a href="#wines">Wines</a></li>
+        <li><a href="#visit">Visit</a></li>
+        <li><a href="#contact" class="nav-btn" data-nexara-book>Reserve a Tasting</a></li>
+    </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+    <div class="hero-atmosphere"></div>
+    <div class="hero-grid">
+        <div class="hg hg-h1"></div>
+        <div class="hg hg-h2"></div>
+        <div class="hg hg-v1"></div>
+        <div class="hg hg-v2"></div>
+    </div>
+
+    <div class="hero-inner">
+        <div class="hero-estate">
+            <span></span>Napa Valley · Est. 1987<span></span>
+        </div>
+
+        <h1 class="hero-name">Ridgeline<br>Cellars</h1>
+
+        <div class="divider hero-divider">
+            <div class="div-line"></div>
+            <div class="div-dia"></div>
+            <div class="div-dot"></div>
+            <div class="div-dia"></div>
+            <div class="div-line"></div>
+        </div>
+
+        <p class="hero-tagline">Where the mountain meets the vine,<br>and patience becomes perfection.</p>
+
+        <div class="hero-ctas">
+            <a href="#wines" class="btn-gold">Explore Our Wines</a>
+            <a href="#visit" class="btn-ghost" data-nexara-book>Plan Your Visit</a>
+        </div>
+    </div>
+
+    <div class="hero-scroll">
+        <span class="scroll-word">Scroll</span>
+        <div class="scroll-track"></div>
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+    <div class="contain">
+        <div class="about-grid">
+
+            <div class="estate-frame reveal">
+                <div class="frame-inner">
+                    <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=900&q=85&fit=crop" alt="Ridgeline Cellars wine cave" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;">
+                    <div style="position:absolute;inset:0;background:linear-gradient(to bottom, rgba(11,9,7,0.1) 0%, rgba(11,9,7,0.0) 50%, rgba(11,9,7,0.75) 100%);"></div>
+                    <div class="frame-footer">
+                        <span>Rutherford AVA · Napa Valley</span>
+                        <span>Est. 1987</span>
+                    </div>
+                </div>
+                <div class="bracket b-tl"></div>
+                <div class="bracket b-tr"></div>
+                <div class="bracket b-bl"></div>
+                <div class="bracket b-br"></div>
+                <div class="est-year">1987</div>
+            </div>
+
+            <div class="reveal d1">
+                <span class="sec-label">Our Story</span>
+                <h2 class="sec-title">Rooted in <em>Rutherford,</em><br>reaching for the ridge.</h2>
+                <blockquote class="about-quote">
+                    "The mountain doesn't hurry.<br>Neither do we."
+                </blockquote>
+                <p class="about-body">Founded in 1987 by the Harlan family on 240 acres of pristine benchland, Ridgeline Cellars has spent nearly four decades in quiet pursuit of a single ideal: wine that speaks honestly of the land that made it.</p>
+                <p class="about-body">Our vineyards climb from the valley floor to 1,200 feet elevation, where cool Pacific breezes and volcanic soils conspire to produce grapes of extraordinary concentration and finesse. Every bottle bears the mark of this singular place.</p>
+                <div class="stats">
+                    <div class="stat">
+                        <span class="stat-n">37</span>
+                        <span class="stat-l">Vintages</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-n">240</span>
+                        <span class="stat-l">Estate Acres</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-n">96</span>
+                        <span class="stat-l">WS Points</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- WINES -->
+<section class="wines" id="wines">
+    <div class="contain">
+        <div class="wines-hd reveal">
+            <span class="sec-label" style="justify-content:center;margin-bottom:14px;">Current Releases</span>
+            <h2 class="sec-title">The <em>Collection</em></h2>
+            <div class="orn">
+                <div class="orn-line"></div>
+                <div class="orn-dia"></div>
+                <div class="orn-dot"></div>
+                <div class="orn-dia"></div>
+                <div class="orn-line"></div>
+            </div>
+            <p>Three expressions of Ridgeline — each a portrait of a distinct corner of our estate.</p>
+        </div>
+
+        <div class="wines-grid">
+
+            <!-- Cabernet -->
+            <div class="wine-card reveal d1">
+                <div class="wine-photo">
+                    <img src="https://images.unsplash.com/photo-1553361371-9b22f78e8b1d?w=800&q=80&fit=crop" alt="Cabernet Sauvignon">
+                    <div class="wine-photo-overlay"></div>
+                </div>
+                <div class="wine-card-body">
+                    <div class="wine-yr-bg">2021</div>
+                    <div class="wine-variety">Estate · Rutherford</div>
+                    <h3 class="wine-name">Cabernet<br>Sauvignon</h3>
+                    <div class="wine-vin">2021 · Upper Ridge Vineyard</div>
+                    <div class="wine-rule"></div>
+                    <div class="wine-notes-lbl">Tasting Notes</div>
+                    <p class="wine-notes">Cassis and dark chocolate give way to crushed violet and graphite. The tannins are firm yet silken — built for decades in the cellar, yet offering remarkable depth now. The finish lingers with espresso, dried herbs, and cedar.</p>
+                    <div class="wine-foot">
+                        <div>
+                            <span class="wine-price-lbl">750ml · 14.8% abv</span>
+                            <div class="wine-price">$148</div>
+                        </div>
+                        <a href="#contact" class="wine-order">Order</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chardonnay -->
+            <div class="wine-card reveal d2">
+                <div class="wine-photo">
+                    <img src="https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=800&q=80&fit=crop" alt="Chardonnay">
+                    <div class="wine-photo-overlay"></div>
+                </div>
+                <div class="wine-card-body">
+                    <div class="wine-yr-bg">2022</div>
+                    <div class="wine-variety">Estate · Carneros</div>
+                    <h3 class="wine-name">Chardonnay</h3>
+                    <div class="wine-vin">2022 · Morning Fog Block</div>
+                    <div class="wine-rule"></div>
+                    <div class="wine-notes-lbl">Tasting Notes</div>
+                    <p class="wine-notes">Poached pear and Meyer lemon curd open to toasted brioche and white peach. Whole-cluster pressed, aged sixteen months in French oak — this Chardonnay achieves a rare balance between richness and tension. Cool-weather wine dressed in warmth.</p>
+                    <div class="wine-foot">
+                        <div>
+                            <span class="wine-price-lbl">750ml · 13.2% abv</span>
+                            <div class="wine-price">$78</div>
+                        </div>
+                        <a href="#contact" class="wine-order">Order</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rosé -->
+            <div class="wine-card reveal d3">
+                <div class="wine-photo">
+                    <img src="https://images.unsplash.com/photo-1547595628-c61a29f496f0?w=800&q=80&fit=crop" alt="Rosé of Grenache">
+                    <div class="wine-photo-overlay"></div>
+                </div>
+                <div class="wine-card-body">
+                    <div class="wine-yr-bg">2023</div>
+                    <div class="wine-variety">Estate · St. Helena</div>
+                    <h3 class="wine-name">Rosé of<br>Grenache</h3>
+                    <div class="wine-vin">2023 · Ridgeline Hillside</div>
+                    <div class="wine-rule"></div>
+                    <div class="wine-notes-lbl">Tasting Notes</div>
+                    <p class="wine-notes">Pale copper with salmon highlights. Wild strawberry, fresh nectarine, and crushed rose petal. The palate is stony and precise — a Provençal soul shaped by Napa sunshine. Crisp acidity carries through to a clean, mineral-laced finish.</p>
+                    <div class="wine-foot">
+                        <div>
+                            <span class="wine-price-lbl">750ml · 12.8% abv</span>
+                            <div class="wine-price">$52</div>
+                        </div>
+                        <a href="#contact" class="wine-order">Order</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- VISIT -->
+<section class="visit" id="visit">
+    <div class="contain">
+        <div class="visit-grid">
+
+            <div class="map-frame reveal">
+                <img src="https://images.unsplash.com/photo-1516594915697-87eb3b1c14ea?w=900&q=85&fit=crop" alt="Ridgeline Cellars tasting room" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;">
+                <div style="position:absolute;inset:0;background:rgba(11,9,7,0.18);"></div>
+            </div>
+
+            <div class="reveal d1">
+                <span class="sec-label">Come &amp; Taste</span>
+                <h2 class="sec-title">Find Us on<br>the <em>Ridge</em></h2>
+
+                <div style="margin:40px 0 32px;">
+                    <span class="addr-lbl">Estate Address</span>
+                    <div class="addr-txt">
+                        4820 Silverado Trail<br>
+                        Rutherford, CA 94573<br>
+                        Napa Valley, California
+                    </div>
+                </div>
+
+                <div class="hours-table">
+                    <div class="hours-head">Tasting Room Hours</div>
+                    <div class="hours-row">
+                        <span class="hours-day">Monday – Tuesday</span>
+                        <span class="hours-time closed">Closed</span>
+                    </div>
+                    <div class="hours-row">
+                        <span class="hours-day">Wednesday – Friday</span>
+                        <span class="hours-time">10:00 am – 5:00 pm</span>
+                    </div>
+                    <div class="hours-row">
+                        <span class="hours-day">Saturday</span>
+                        <span class="hours-time">10:00 am – 6:00 pm</span>
+                    </div>
+                    <div class="hours-row">
+                        <span class="hours-day">Sunday</span>
+                        <span class="hours-time">11:00 am – 4:00 pm</span>
+                    </div>
+                </div>
+
+                <p class="visit-note">Tastings are by appointment only. Private cave tours and vineyard experiences available for groups of four or more. Please reserve in advance.</p>
+
+                <a href="#contact" class="btn-gold" data-nexara-book>Reserve a Tasting</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+    <div class="contain">
+        <div class="contact-inner">
+            <div class="reveal">
+                <span class="sec-label" style="justify-content:center;">Stay Connected</span>
+                <h2 class="sec-title">Join the <em>Cellar List</em></h2>
+                <div class="orn" style="justify-content:center;max-width:220px;margin:24px auto;">
+                    <div class="orn-line"></div>
+                    <div class="orn-dot"></div>
+                    <div class="orn-line"></div>
+                </div>
+                <p class="contact-sub">Be the first to hear about new releases, private events, and limited allocations from our estate. Members receive early access to wines before public release.</p>
+            </div>
+
+            <form class="reveal d1" onsubmit="handleForm(event)">
+                <div class="form-2col">
+                    <div class="form-g">
+                        <label class="form-lbl" for="fn">First Name</label>
+                        <input class="form-inp" type="text" id="fn" placeholder="Margaret" required>
+                    </div>
+                    <div class="form-g">
+                        <label class="form-lbl" for="ln">Last Name</label>
+                        <input class="form-inp" type="text" id="ln" placeholder="Harlan" required>
+                    </div>
+                </div>
+                <div class="form-g">
+                    <label class="form-lbl" for="em">Email Address</label>
+                    <input class="form-inp" type="email" id="em" placeholder="your@email.com" required>
+                </div>
+                <div class="form-g">
+                    <label class="form-lbl" for="int">Primary Interest</label>
+                    <select class="form-sel" id="int">
+                        <option value="">Select an interest…</option>
+                        <option>Cabernet Sauvignon Allocation</option>
+                        <option>Chardonnay Allocation</option>
+                        <option>Full Portfolio</option>
+                        <option>Private Tasting Experiences</option>
+                        <option>Cave Dinner Events</option>
+                    </select>
+                </div>
+                <div style="text-align:center;">
+                    <button type="submit" class="form-submit" id="sub-btn">Join the Cellar List</button>
+                    <p class="form-note">We respect your privacy. Unsubscribe at any time.</p>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <div class="ft-grid">
+        <div>
+            <div class="ft-logo">Ridgeline Cellars</div>
+            <p class="ft-tag">"Where the mountain meets the vine,<br>and patience becomes perfection."</p>
+        </div>
+        <div>
+            <div class="ft-col-h">Navigate</div>
+            <ul class="ft-links">
+                <li><a href="#about">Our Story</a></li>
+                <li><a href="#wines">The Wines</a></li>
+                <li><a href="#visit">Visit Us</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </div>
+        <div>
+            <div class="ft-col-h">Wines</div>
+            <ul class="ft-links">
+                <li><a href="#wines">Cabernet Sauvignon</a></li>
+                <li><a href="#wines">Chardonnay</a></li>
+                <li><a href="#wines">Rosé of Grenache</a></li>
+                <li><a href="#contact">Allocation List</a></li>
+            </ul>
+        </div>
+        <div>
+            <div class="ft-col-h">Contact</div>
+            <ul class="ft-links">
+                <li><a href="tel:+17075551847">(707) 555-1847</a></li>
+                <li><a href="mailto:hello@ridgelinecellars.com">hello@ridgelinecellars.com</a></li>
+                <li><a href="#">Instagram</a></li>
+                <li><a href="#">Facebook</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="ft-bottom">
+        <span class="ft-copy">© 2026 Ridgeline Cellars · All Rights Reserved · Rutherford, Napa Valley</span>
+        <div class="ft-legal">
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+            <a href="#">Age Verification</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // Nav scroll state
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+        nav.classList.toggle('scrolled', window.scrollY > 60);
+    }, { passive: true });
+
+    // Scroll reveals
+    const revealEls = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+    }, { threshold: 0.08, rootMargin: '0px 0px -64px 0px' });
+    revealEls.forEach(el => io.observe(el));
+
+    // Subtle hero parallax
+    const heroInner = document.querySelector('.hero-inner');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY < window.innerHeight * 1.2) {
+            heroInner.style.transform = `translateY(${window.scrollY * 0.14}px)`;
+        }
+    }, { passive: true });
+
+    // Form submit
+    function handleForm(e) {
+        e.preventDefault();
+        const btn = document.getElementById('sub-btn');
+        btn.textContent = 'Welcome to the Cellar List  ✦';
+        btn.style.background = 'var(--gold-dk)';
+        btn.disabled = true;
+    }
+</script>
+<script src="https://nexara-agents-production.up.railway.app/widget.js" data-bot-id="e615422a-dfa5-464a-8425-3709a3db1886"></script>
+</body>
+</html>
