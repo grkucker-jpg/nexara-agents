@@ -1,6 +1,7 @@
 import { Resend } from 'resend'
 import 'dotenv/config'
 import { getSupabaseAdmin } from './supabase'
+import { escapeHtml } from './html-escape'
 
 const FROM = process.env.WAITLIST_FROM ?? 'Nexara <onboarding@resend.dev>'
 
@@ -25,8 +26,8 @@ export async function notifyOwnerOfLead(
     to: ownerEmail,
     subject: `New lead from your Nexara bot: ${leadEmail}`,
     html: `<p>Your support bot just captured a new lead:</p>
-<p><strong>Email:</strong> ${leadEmail}</p>
-<p><strong>They asked:</strong> ${message || '(no message)'}</p>
+<p><strong>Email:</strong> ${escapeHtml(leadEmail)}</p>
+<p><strong>They asked:</strong> ${escapeHtml(message) || '(no message)'}</p>
 <p><strong>When:</strong> ${new Date().toISOString()}</p>
 <p><a href="${baseUrl()}/dashboard">View it in your dashboard →</a></p>`,
   })

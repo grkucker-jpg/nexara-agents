@@ -4,6 +4,7 @@ import { getSupabaseAdmin } from './supabase'
 import { getBotById } from './bots'
 import { getAvailability } from './scheduling'
 import { buildIcsInvite } from './ics'
+import { escapeHtml } from './html-escape'
 
 const FROM = process.env.WAITLIST_FROM ?? 'Nexara <onboarding@resend.dev>'
 
@@ -35,6 +36,11 @@ export async function notifyBooking(
   const sendInvites = avail?.send_invites ?? true
   const organizer = organizerAddress()
   const uid = bookingId + '@nexara'
+  // escaped for safe embedding in the HTML email bodies (subjects/ICS handled separately)
+  const eName = escapeHtml(visitorName)
+  const eEmail = escapeHtml(visitorEmail)
+  const eNote = escapeHtml(note)
+  const eBiz = escapeHtml(bizName)
 
   // Build a per-recipient invitation (METHOD:REQUEST) so the recipient's calendar
   // auto-adds it (or offers one-tap RSVP) rather than a generic "add to calendar".
@@ -68,7 +74,7 @@ export async function notifyBooking(
     from: FROM,
     to: visitorEmail,
     subject: `Your appointment with ${bizName} is confirmed`,
-    html: `<p>Hi ${visitorName},</p><p>Your appointment with <strong>${bizName}</strong> is confirmed for:</p><p><strong>${whenLabel}</strong></p>${visitorLine}<p>See you then!</p>`,
+    html: `<p>Hi ${eName},</p><p>Your appointment with <strong>${eBiz}</strong> is confirmed for:</p><p><strong>${whenLabel}</strong></p>${visitorLine}<p>See you then!</p>`,
     ...(visitorInvite ? { attachments: [visitorInvite] } : {}),
   })
   if (r.error) throw new Error(r.error.message)
@@ -82,7 +88,7 @@ export async function notifyBooking(
         from: FROM,
         to: ownerEmail,
         subject: `New booking: ${visitorName} — ${whenLabel}`,
-        html: `<p>New appointment booked via your Nexara bot:</p><p><strong>${visitorName}</strong> (${visitorEmail})</p><p><strong>When:</strong> ${whenLabel}</p><p><strong>Note:</strong> ${note || '(none)'}</p>${ownerLine}<p><a href="${baseUrl()}/dashboard">View in your dashboard →</a></p>`,
+        html: `<p>New appointment booked via your Nexara bot:</p><p><strong>${eName}</strong> (${eEmail})</p><p><strong>When:</strong> ${whenLabel}</p><p><strong>Note:</strong> ${eNote || '(none)'}</p>${ownerLine}<p><a href="${baseUrl()}/dashboard">View in your dashboard →</a></p>`,
         ...(ownerInvite ? { attachments: [ownerInvite] } : {}),
       })
       if (r.error) throw new Error(r.error.message)

@@ -4,6 +4,10 @@ import { crawlSite } from '../src/crawl'
 const mockFetch = vi.fn()
 vi.stubGlobal('fetch', mockFetch)
 
+// DNS resolves to a public IP in tests (no real network); SSRF guard still
+// blocks private IP literals + internal hostnames without resolving.
+vi.mock('dns/promises', () => ({ lookup: vi.fn(async () => ({ address: '93.184.216.34' })) }))
+
 function htmlPage(body: string) {
   return {
     ok: true,
@@ -17,6 +21,13 @@ beforeEach(() => vi.clearAllMocks())
 describe('crawlSite', () => {
   it('throws on an invalid URL', async () => {
     await expect(crawlSite('not-a-url')).rejects.toThrow(/valid/i)
+  })
+
+  it('blocks SSRF to private / cloud-metadata addresses without fetching', async () => {
+    await expect(crawlSite('http://169.254.169.254/latest/meta-data/')).rejects.toThrow(/Could not load/i)
+    await expect(crawlSite('http://localhost:3000/admin')).rejects.toThrow(/Could not load/i)
+    await expect(crawlSite('http://127.0.0.1/')).rejects.toThrow(/Could not load/i)
+    expect(mockFetch).not.toHaveBeenCalled() // guard trips before any request
   })
 
   it('throws when the start page fetch fails', async () => {
