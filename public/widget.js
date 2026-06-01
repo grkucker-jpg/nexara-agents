@@ -21,7 +21,7 @@
     + '#nx-panel.nx-light{--nx-bg:#ffffff;--nx-text:#1f2937;--nx-bot:#f1f3f5;--nx-border:rgba(0,0,0,.08);--nx-inbg:#f4f5f7;--nx-inbd:rgba(0,0,0,.14);--nx-chiptext:#6D28D9;--nx-chipbg:rgba(124,58,237,.1)}'
     + '#nx-panel.nx-open{display:flex}'
     + '#nx-panel.nx-expanded{width:440px;height:660px}'
-    + '#nx-head{padding:14px 16px;background:linear-gradient(135deg,#7C3AED,#4F46E5);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:8px}'
+    + '#nx-head{padding:14px 16px;background:linear-gradient(135deg,rgba(124,58,237,.85),rgba(79,70,229,.85));color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:8px}'
     + '#nx-expand{cursor:pointer;opacity:.85;font-size:16px;line-height:1;user-select:none}'
     + '#nx-expand:hover{opacity:1}'
     + '#nx-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:transparent}'
@@ -31,7 +31,7 @@
     + '#nx-foot{border-top:1px solid var(--nx-border);padding:10px;background:transparent}'
     + '#nx-row{display:flex;gap:8px}'
     + '#nx-input{flex:1;background:var(--nx-inbg);border:1px solid var(--nx-inbd);border-radius:10px;padding:10px 12px;color:var(--nx-text);font-size:14px;outline:none;font-family:inherit}'
-    + '#nx-send{background:linear-gradient(135deg,#7C3AED,#4F46E5);border:none;border-radius:10px;color:#fff;font-weight:700;padding:0 16px;cursor:pointer;font-size:14px}'
+    + '#nx-send{background:linear-gradient(135deg,rgba(124,58,237,.85),rgba(79,70,229,.85));border:none;border-radius:10px;color:#fff;font-weight:700;padding:0 16px;cursor:pointer;font-size:14px}'
     + '#nx-send:disabled{opacity:.5;cursor:default}'
     + '#nx-email-link{display:block;text-align:center;color:#A78BFA;font-size:12px;margin-top:8px;cursor:pointer;text-decoration:underline}'
     + '#nx-email-box{display:none;margin-top:8px;gap:8px}'
@@ -130,9 +130,10 @@
       var accent = s.accentColor
       if (accent) {
         bubble.style.background = accent
-        headEl.style.background = accent
-        sendEl.style.background = accent
-        emailSendEl.style.background = accent
+        var accentSoft = hexToRgba(accent, .85)
+        headEl.style.background = accentSoft
+        sendEl.style.background = accentSoft
+        emailSendEl.style.background = accentSoft
         var st = document.createElement('style')
         st.textContent = '.nx-user{background:' + accent + ' !important}'
         document.head.appendChild(st)
@@ -204,6 +205,13 @@
     }
     return null
   }
+  function hexToRgba(hex, a) {
+    var h = String(hex).replace('#', '')
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2]
+    var r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16)
+    if (isNaN(r) || isNaN(g) || isNaN(b)) return hex
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')'
+  }
   function clearBlend() {
     var keys = ['--nx-bg', '--nx-text', '--nx-bot', '--nx-border', '--nx-inbg', '--nx-inbd', '--nx-chiptext', '--nx-chipbg']
     keys.forEach(function (k) { panel.style.removeProperty(k) })
@@ -221,7 +229,7 @@
     if (!rgb) { clearBlend(); panel.classList.remove('nx-light'); nudge.classList.remove('nx-light'); return }
     var dark = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) < 140
     var solid = 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')'
-    var glass = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',.82)' // translucent so the blur shows the page through it
+    var glass = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',.6)' // translucent so the blur shows the page through it
     var vars = {
       '--nx-bg': glass,
       '--nx-text': dark ? '#EEF2F7' : '#1F2937',
