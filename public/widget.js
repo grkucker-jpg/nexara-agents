@@ -17,18 +17,18 @@
   // ---- styles ----
   var css = ''
     + '#nx-bubble{position:fixed;bottom:20px;right:20px;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#7C3AED,#4F46E5);box-shadow:0 6px 24px rgba(124,58,237,.5);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2147483000}'
-    + '#nx-panel{--nx-bg:#0b0b18;--nx-text:#E2E8F0;--nx-bot:rgba(255,255,255,.07);--nx-border:rgba(255,255,255,.1);--nx-inbg:rgba(255,255,255,.06);--nx-inbd:rgba(255,255,255,.12);--nx-chiptext:#C4B5FD;--nx-chipbg:rgba(167,139,250,.12);position:fixed;bottom:88px;right:20px;width:360px;max-width:calc(100vw - 40px);height:520px;max-height:calc(100vh - 120px);background:var(--nx-bg);border:1px solid var(--nx-border);border-radius:16px;box-shadow:0 12px 48px rgba(0,0,0,.5);display:none;flex-direction:column;overflow:hidden;z-index:2147483000;font-family:Inter,system-ui,sans-serif}'
+    + '#nx-panel{--nx-bg:#0b0b18;--nx-text:#E2E8F0;--nx-bot:rgba(255,255,255,.07);--nx-border:rgba(255,255,255,.1);--nx-inbg:rgba(255,255,255,.06);--nx-inbd:rgba(255,255,255,.12);--nx-chiptext:#C4B5FD;--nx-chipbg:rgba(167,139,250,.12);position:fixed;bottom:88px;right:20px;width:360px;max-width:calc(100vw - 40px);height:520px;max-height:calc(100vh - 120px);background:var(--nx-bg);border:1px solid var(--nx-border);border-radius:16px;box-shadow:0 12px 48px rgba(0,0,0,.5);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);display:none;flex-direction:column;overflow:hidden;z-index:2147483000;font-family:Inter,system-ui,sans-serif}'
     + '#nx-panel.nx-light{--nx-bg:#ffffff;--nx-text:#1f2937;--nx-bot:#f1f3f5;--nx-border:rgba(0,0,0,.08);--nx-inbg:#f4f5f7;--nx-inbd:rgba(0,0,0,.14);--nx-chiptext:#6D28D9;--nx-chipbg:rgba(124,58,237,.1)}'
     + '#nx-panel.nx-open{display:flex}'
     + '#nx-panel.nx-expanded{width:440px;height:660px}'
     + '#nx-head{padding:14px 16px;background:linear-gradient(135deg,#7C3AED,#4F46E5);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:8px}'
     + '#nx-expand{cursor:pointer;opacity:.85;font-size:16px;line-height:1;user-select:none}'
     + '#nx-expand:hover{opacity:1}'
-    + '#nx-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--nx-bg)}'
+    + '#nx-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:transparent}'
     + '.nx-msg{max-width:80%;padding:10px 13px;border-radius:12px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}'
     + '.nx-bot{align-self:flex-start;background:var(--nx-bot);color:var(--nx-text)}'
     + '.nx-user{align-self:flex-end;background:linear-gradient(135deg,#7C3AED,#4F46E5);color:#fff}'
-    + '#nx-foot{border-top:1px solid var(--nx-border);padding:10px;background:var(--nx-bg)}'
+    + '#nx-foot{border-top:1px solid var(--nx-border);padding:10px;background:transparent}'
     + '#nx-row{display:flex;gap:8px}'
     + '#nx-input{flex:1;background:var(--nx-inbg);border:1px solid var(--nx-inbd);border-radius:10px;padding:10px 12px;color:var(--nx-text);font-size:14px;outline:none;font-family:inherit}'
     + '#nx-send{background:linear-gradient(135deg,#7C3AED,#4F46E5);border:none;border-radius:10px;color:#fff;font-weight:700;padding:0 16px;cursor:pointer;font-size:14px}'
@@ -220,9 +220,10 @@
     var rgb = getPageBg()
     if (!rgb) { clearBlend(); panel.classList.remove('nx-light'); nudge.classList.remove('nx-light'); return }
     var dark = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) < 140
-    var bg = 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')'
+    var solid = 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')'
+    var glass = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',.82)' // translucent so the blur shows the page through it
     var vars = {
-      '--nx-bg': bg,
+      '--nx-bg': glass,
       '--nx-text': dark ? '#EEF2F7' : '#1F2937',
       '--nx-bot': dark ? 'rgba(255,255,255,.09)' : 'rgba(0,0,0,.05)',
       '--nx-border': dark ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.1)',
@@ -234,7 +235,7 @@
     panel.classList.remove('nx-light')
     for (var k in vars) panel.style.setProperty(k, vars[k])
     nudge.classList.toggle('nx-light', !dark)
-    nudge.style.background = bg
+    nudge.style.background = solid
     nudge.style.color = vars['--nx-text']
     nudge.style.borderColor = vars['--nx-border']
   }
