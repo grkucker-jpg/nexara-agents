@@ -103,6 +103,12 @@
       </div>
       <label>Greeting message (the bot's first message to visitors)</label>
       <input type="text" id="bot-greeting" placeholder="Hi! How can I help you today?"/>
+      <label>Suggested questions (one per line, up to 4 — shown as tappable chips)</label>
+      <textarea id="bot-suggested" rows="3" placeholder="Are you open today?&#10;How do I book?&#10;Where are you located?"></textarea>
+      <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <div style="flex:1;min-width:180px"><label>Business phone (powers Call &amp; Text buttons)</label><input type="tel" id="bot-phone" placeholder="(555) 123-4567" style="margin-bottom:0"/></div>
+        <div style="flex:1;min-width:180px"><label>Contact email (powers Email button)</label><input type="email" id="bot-contact-email" placeholder="hello@yourbusiness.com" style="margin-bottom:0"/></div>
+      </div>
       <label style="display:flex;align-items:center;gap:8px;margin:6px 0 14px;font-size:14px;color:#CBD5E1">
         <input type="checkbox" id="bot-followup" checked style="width:auto;margin:0"/> Auto-reply to new leads with an AI follow-up email
       </label>
@@ -370,6 +376,9 @@
         document.getElementById('bot-color').value = bot.accent_color || '#7C3AED'
         document.getElementById('bot-header').value = bot.header_text || ''
         document.getElementById('bot-greeting').value = bot.greeting || ''
+        document.getElementById('bot-suggested').value = bot.suggested_questions || ''
+        document.getElementById('bot-phone').value = bot.phone || ''
+        document.getElementById('bot-contact-email').value = bot.contact_email || ''
         document.getElementById('bot-followup').checked = bot.auto_followup !== false
         renderSnippet()
       }
@@ -447,6 +456,9 @@
             accentColor: document.getElementById('bot-color').value,
             headerText: document.getElementById('bot-header').value,
             greeting: document.getElementById('bot-greeting').value,
+            suggestedQuestions: document.getElementById('bot-suggested').value,
+            phone: document.getElementById('bot-phone').value,
+            contactEmail: document.getElementById('bot-contact-email').value,
             autoFollowup: document.getElementById('bot-followup').checked,
           }),
         })

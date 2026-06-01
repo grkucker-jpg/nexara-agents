@@ -10,13 +10,16 @@
   var greeting = 'Hi! How can I help you today?'
   var opened = false
   var bookingOn = false
+  var bizPhone = ''
+  var contactEmail = ''
+  var suggestedQuestions = []
 
   // ---- styles ----
   var css = ''
     + '#nx-bubble{position:fixed;bottom:20px;right:20px;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#7C3AED,#4F46E5);box-shadow:0 6px 24px rgba(124,58,237,.5);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2147483000}'
     + '#nx-panel{position:fixed;bottom:88px;right:20px;width:360px;max-width:calc(100vw - 40px);height:520px;max-height:calc(100vh - 120px);background:#0b0b18;border:1px solid rgba(255,255,255,.1);border-radius:16px;box-shadow:0 12px 48px rgba(0,0,0,.5);display:none;flex-direction:column;overflow:hidden;z-index:2147483000;font-family:Inter,system-ui,sans-serif}'
     + '#nx-panel.nx-open{display:flex}'
-    + '#nx-head{padding:16px;background:linear-gradient(135deg,#7C3AED,#4F46E5);color:#fff;font-weight:700;font-size:15px}'
+    + '#nx-head{padding:14px 16px;background:linear-gradient(135deg,#7C3AED,#4F46E5);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:8px}'
     + '#nx-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#0b0b18}'
     + '.nx-msg{max-width:80%;padding:10px 13px;border-radius:12px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}'
     + '.nx-bot{align-self:flex-start;background:rgba(255,255,255,.07);color:#E2E8F0}'
@@ -47,6 +50,15 @@
     + '@keyframes nx-pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}'
     + '@keyframes nx-pulse{0%,100%{box-shadow:0 6px 24px rgba(124,58,237,.5)}50%{box-shadow:0 8px 34px rgba(124,58,237,.95)}}'
     + '#nx-bubble.nx-pulse{animation:nx-pulse 1.6s ease-in-out infinite}'
+    + '#nx-expand{cursor:pointer;opacity:.85;font-size:16px;line-height:1;user-select:none}'
+    + '#nx-expand:hover{opacity:1}'
+    + '#nx-panel.nx-expanded{width:440px;height:660px}'
+    + '.nx-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}'
+    + '.nx-chip{background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.35);border-radius:14px;padding:7px 12px;color:#C4B5FD;font-size:12.5px;cursor:pointer;font-family:inherit;text-align:left;line-height:1.3}'
+    + '.nx-chip:hover{background:rgba(167,139,250,.22)}'
+    + '#nx-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}'
+    + '.nx-action{flex:1 1 64px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;background:rgba(124,58,237,.13);border:1px solid rgba(167,139,250,.35);border-radius:10px;color:#A78BFA;font-weight:600;font-size:11px;cursor:pointer;font-family:inherit;text-decoration:none}'
+    + '.nx-action:hover{background:rgba(124,58,237,.22)}'
   var style = document.createElement('style')
   style.textContent = css
   document.head.appendChild(style)
@@ -61,13 +73,13 @@
   var panel = document.createElement('div')
   panel.id = 'nx-panel'
   panel.innerHTML = ''
-    + '<div id="nx-head">Chat with us</div>'
+    + '<div id="nx-head"><span id="nx-head-text">Chat with us</span><span id="nx-expand" title="Expand">⤢</span></div>'
     + '<div id="nx-msgs"></div>'
     + '<div id="nx-foot">'
     + '  <div id="nx-row"><input id="nx-input" placeholder="Type your question..." /><button id="nx-send">Send</button></div>'
     + '  <span id="nx-email-link">✉ Leave your email for a human</span>'
     + '  <div id="nx-email-box"><input id="nx-email" type="email" placeholder="you@email.com" /><button id="nx-email-send" style="padding:0 14px;background:linear-gradient(135deg,#7C3AED,#4F46E5);border:none;border-radius:10px;color:#fff;font-weight:700;cursor:pointer">OK</button></div>'
-    + '  <button id="nx-book">📅 Book appointment</button>'
+    + '  <div id="nx-actions"></div>'
     + '  <a id="nx-powered" href="' + ORIGIN + '/demo" target="_blank" rel="noopener">⚡ Powered by Nexara</a>'
     + '</div>'
 
@@ -86,6 +98,9 @@
   var emailBox = panel.querySelector('#nx-email-box')
   var emailEl = panel.querySelector('#nx-email')
   var headEl = panel.querySelector('#nx-head')
+  var headTextEl = panel.querySelector('#nx-head-text')
+  var expandEl = panel.querySelector('#nx-expand')
+  var actionsEl = panel.querySelector('#nx-actions')
   var emailSendEl = emailBox.querySelector('button')
 
   // ---- apply owner's custom styling (accent color + header text) ----
@@ -93,7 +108,7 @@
     .then(function (r) { return r.json() })
     .then(function (s) {
       if (!s) return
-      if (s.headerText) headEl.textContent = s.headerText
+      if (s.headerText) headTextEl.textContent = s.headerText
       if (s.greeting) greeting = s.greeting
       if (s.showBranding === false) {
         var pb = panel.querySelector('#nx-powered')
@@ -103,10 +118,11 @@
         bookingOn = true
         bookingTz = s.bookingTimezone || ''
         bookingWindow = s.bookingWindowDays || 30
-        var bookBtn = panel.querySelector('#nx-book')
-        bookBtn.style.display = 'block'
-        bookBtn.addEventListener('click', openBooking)
       }
+      bizPhone = s.phone || ''
+      contactEmail = s.contactEmail || ''
+      suggestedQuestions = Array.isArray(s.suggestedQuestions) ? s.suggestedQuestions : []
+      buildActions()
       var accent = s.accentColor
       if (accent) {
         bubble.style.background = accent
@@ -128,6 +144,48 @@
     msgsEl.scrollTop = msgsEl.scrollHeight
   }
 
+  // ---- contact-hub quick actions (Book / Call / Text / Email) ----
+  var ICONS = {
+    book: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+    call: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+    text: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    mail: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg>'
+  }
+  function actionBtn(label, icon, href, onClick) {
+    var el = document.createElement(href ? 'a' : 'button')
+    el.className = 'nx-action'
+    if (href) el.href = href
+    el.innerHTML = icon + '<span>' + label + '</span>'
+    if (onClick) el.addEventListener('click', onClick)
+    actionsEl.appendChild(el)
+  }
+  function buildActions() {
+    actionsEl.innerHTML = ''
+    if (bookingOn) actionBtn('Book', ICONS.book, null, function () { openBooking() })
+    var tel = (bizPhone || '').replace(/[^0-9+]/g, '')
+    if (tel) {
+      actionBtn('Call', ICONS.call, 'tel:' + tel)
+      actionBtn('Text', ICONS.text, 'sms:' + tel)
+    }
+    if (contactEmail) actionBtn('Email', ICONS.mail, 'mailto:' + contactEmail)
+  }
+
+  // ---- suggested-question chips (owner-configured) ----
+  function renderChips() {
+    if (!suggestedQuestions.length) return
+    var wrap = document.createElement('div')
+    wrap.className = 'nx-chips'
+    suggestedQuestions.forEach(function (q) {
+      var c = document.createElement('button')
+      c.className = 'nx-chip'
+      c.textContent = q
+      c.addEventListener('click', function () { wrap.remove(); inputEl.value = q; send() })
+      wrap.appendChild(c)
+    })
+    msgsEl.appendChild(wrap)
+    msgsEl.scrollTop = msgsEl.scrollHeight
+  }
+
   var greeted = false
   function hideNudge() { nudge.classList.remove('nx-show'); bubble.classList.remove('nx-pulse') }
 
@@ -137,7 +195,7 @@
     if (isOpen) {
       hideNudge()
       opened = true
-      if (!greeted) { greeted = true; addMsg('bot', greeting) }
+      if (!greeted) { greeted = true; addMsg('bot', greeting); renderChips() }
       setTimeout(function () { inputEl.focus() }, 50)
     }
   }
@@ -153,6 +211,7 @@
   }
 
   bubble.addEventListener('click', togglePanel)
+  expandEl.addEventListener('click', function (e) { e.stopPropagation(); panel.classList.toggle('nx-expanded') })
 
   // Public API + host-page triggers: any element on the site with
   // data-nexara-book opens the chat into booking; data-nexara-open just opens it.
