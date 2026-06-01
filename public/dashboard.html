@@ -96,6 +96,14 @@
           <label>Accent color</label>
           <input type="color" id="bot-color" value="#7C3AED" style="width:64px;height:42px;padding:4px;cursor:pointer"/>
         </div>
+        <div>
+          <label>Theme</label>
+          <select id="bot-theme" style="width:170px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:11px 14px;color:#E2E8F0;font-size:14px">
+            <option value="auto">Auto (blend with site)</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </div>
         <div style="flex:1;min-width:200px">
           <label>Chat header text</label>
           <input type="text" id="bot-header" placeholder="Chat with us" style="margin-bottom:0"/>
@@ -379,6 +387,7 @@
         document.getElementById('bot-suggested').value = bot.suggested_questions || ''
         document.getElementById('bot-phone').value = bot.phone || ''
         document.getElementById('bot-contact-email').value = bot.contact_email || ''
+        document.getElementById('bot-theme').value = bot.theme || 'auto'
         document.getElementById('bot-followup').checked = bot.auto_followup !== false
         renderSnippet()
       }
@@ -459,6 +468,7 @@
             suggestedQuestions: document.getElementById('bot-suggested').value,
             phone: document.getElementById('bot-phone').value,
             contactEmail: document.getElementById('bot-contact-email').value,
+            theme: document.getElementById('bot-theme').value,
             autoFollowup: document.getElementById('bot-followup').checked,
           }),
         })

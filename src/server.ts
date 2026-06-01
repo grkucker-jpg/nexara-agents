@@ -143,7 +143,7 @@ app.get('/api/bot', requireAuth, async (req: AuthedRequest, res) => {
 
 // Owner: save (create/update) their bot config
 app.put('/api/bot', requireAuth, async (req: AuthedRequest, res) => {
-  const { name, knowledge, accentColor, headerText, autoFollowup, greeting, phone, contactEmail, suggestedQuestions } = req.body ?? {}
+  const { name, knowledge, accentColor, headerText, autoFollowup, greeting, phone, contactEmail, suggestedQuestions, theme } = req.body ?? {}
   if (typeof name !== 'string' || typeof knowledge !== 'string') {
     return res.status(400).json({ error: 'name and knowledge are required' })
   }
@@ -154,8 +154,9 @@ app.put('/api/bot', requireAuth, async (req: AuthedRequest, res) => {
   const ph = typeof phone === 'string' ? phone.trim() : ''
   const cEmail = typeof contactEmail === 'string' ? contactEmail.trim() : ''
   const sq = typeof suggestedQuestions === 'string' ? suggestedQuestions.trim() : ''
+  const th = theme === 'light' || theme === 'dark' ? theme : 'auto'
   try {
-    const bot = await upsertBot(req.userId!, name.trim() || 'Support Bot', knowledge, color, header, followup, greet, ph, cEmail, sq)
+    const bot = await upsertBot(req.userId!, name.trim() || 'Support Bot', knowledge, color, header, followup, greet, ph, cEmail, sq, th)
     res.json({ bot })
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
@@ -409,7 +410,7 @@ app.get('/api/bot-style', async (req, res) => {
       if (a?.enabled) { bookingEnabled = true; bookingTimezone = a.timezone; bookingWindowDays = a.window_days }
     } catch { /* default false */ }
     const suggested = (bot.suggested_questions || '').split('\n').map(q => q.trim()).filter(Boolean).slice(0, 4)
-    res.json({ name: bot.name, accentColor: bot.accent_color, headerText: bot.header_text, greeting: bot.greeting, showBranding, bookingEnabled, bookingTimezone, bookingWindowDays, phone: bot.phone, contactEmail: bot.contact_email, suggestedQuestions: suggested })
+    res.json({ name: bot.name, accentColor: bot.accent_color, headerText: bot.header_text, greeting: bot.greeting, showBranding, bookingEnabled, bookingTimezone, bookingWindowDays, phone: bot.phone, contactEmail: bot.contact_email, suggestedQuestions: suggested, theme: bot.theme })
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
   }

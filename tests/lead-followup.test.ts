@@ -19,7 +19,7 @@ import type { Bot } from '../src/bots'
 const BOT: Bot = {
   id: 'bot-1', name: 'Pampered Paw', knowledge: 'Hours: 9-5 Mon-Fri.', user_id: 'user-1',
   accent_color: '#7C3AED', header_text: 'Chat', auto_followup: true, greeting: 'Hi!',
-  phone: '', contact_email: '', suggested_questions: '',
+  phone: '', contact_email: '', suggested_questions: '', theme: 'auto',
 }
 
 beforeEach(() => {
