@@ -190,25 +190,53 @@
     msgsEl.scrollTop = msgsEl.scrollHeight
   }
 
-  // ---- theme: blend with the host page (auto), or force light/dark ----
-  function detectPageTheme() {
-    var el = document.body, bg = ''
+  // ---- theme: in Auto, match the host page's actual background color so the
+  // widget truly blends (not just a generic light/dark). Light/Dark force a palette.
+  function getPageBg() {
+    var el = document.body
     while (el) {
       var c = getComputedStyle(el).backgroundColor
-      if (c && c !== 'transparent' && c.replace(/\s/g, '') !== 'rgba(0,0,0,0)') { bg = c; break }
+      if (c && c !== 'transparent' && c.replace(/\s/g, '') !== 'rgba(0,0,0,0)') {
+        var m = c.match(/\d+(\.\d+)?/g)
+        if (m && m.length >= 3) return [Math.round(+m[0]), Math.round(+m[1]), Math.round(+m[2])]
+      }
       el = el.parentElement
     }
-    if (!bg) bg = getComputedStyle(document.documentElement).backgroundColor || 'rgb(255,255,255)'
-    var m = bg.match(/\d+(\.\d+)?/g)
-    if (!m || m.length < 3) return 'dark'
-    var lum = 0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2]
-    return lum > 140 ? 'light' : 'dark' // light page -> light widget (blend in)
+    return null
+  }
+  function clearBlend() {
+    var keys = ['--nx-bg', '--nx-text', '--nx-bot', '--nx-border', '--nx-inbg', '--nx-inbd', '--nx-chiptext', '--nx-chipbg']
+    keys.forEach(function (k) { panel.style.removeProperty(k) })
+    nudge.style.background = ''; nudge.style.color = ''; nudge.style.borderColor = ''
   }
   function applyTheme(theme) {
-    var resolved = (theme === 'light' || theme === 'dark') ? theme : detectPageTheme()
-    var light = resolved === 'light'
-    panel.classList.toggle('nx-light', light)
-    nudge.classList.toggle('nx-light', light)
+    if (theme === 'light' || theme === 'dark') {
+      clearBlend()
+      panel.classList.toggle('nx-light', theme === 'light')
+      nudge.classList.toggle('nx-light', theme === 'light')
+      return
+    }
+    // auto: adopt the page's real background color
+    var rgb = getPageBg()
+    if (!rgb) { clearBlend(); panel.classList.remove('nx-light'); nudge.classList.remove('nx-light'); return }
+    var dark = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) < 140
+    var bg = 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')'
+    var vars = {
+      '--nx-bg': bg,
+      '--nx-text': dark ? '#EEF2F7' : '#1F2937',
+      '--nx-bot': dark ? 'rgba(255,255,255,.09)' : 'rgba(0,0,0,.05)',
+      '--nx-border': dark ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.1)',
+      '--nx-inbg': dark ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.04)',
+      '--nx-inbd': dark ? 'rgba(255,255,255,.15)' : 'rgba(0,0,0,.14)',
+      '--nx-chiptext': dark ? '#C4B5FD' : '#6D28D9',
+      '--nx-chipbg': dark ? 'rgba(167,139,250,.16)' : 'rgba(124,58,237,.1)'
+    }
+    panel.classList.remove('nx-light')
+    for (var k in vars) panel.style.setProperty(k, vars[k])
+    nudge.classList.toggle('nx-light', !dark)
+    nudge.style.background = bg
+    nudge.style.color = vars['--nx-text']
+    nudge.style.borderColor = vars['--nx-border']
   }
   applyTheme('auto') // blend immediately; refined once bot-style loads
 
