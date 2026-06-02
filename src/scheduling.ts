@@ -10,6 +10,7 @@ export interface Availability {
   slot_minutes: number
   window_days: number
   send_invites: boolean
+  multi_day: boolean
 }
 
 export interface Slot {
@@ -17,7 +18,7 @@ export interface Slot {
   label: string // formatted in the business timezone
 }
 
-const COLS = 'enabled, timezone, days, open_time, close_time, slot_minutes, window_days, send_invites'
+const COLS = 'enabled, timezone, days, open_time, close_time, slot_minutes, window_days, send_invites, multi_day'
 
 export async function getAvailability(botId: string): Promise<Availability | null> {
   const { data, error } = await getSupabaseAdmin()
@@ -46,6 +47,7 @@ export async function upsertAvailability(botId: string, a: Availability): Promis
         slot_minutes: a.slot_minutes,
         window_days: a.window_days,
         send_invites: a.send_invites,
+        multi_day: a.multi_day,
         updated_at: new Date().toISOString(),
       },
       { onConflict: 'bot_id' }
@@ -158,6 +160,27 @@ export async function createBooking(
     throw new Error((error as { message?: string }).message ?? 'booking failed')
   }
   return { ok: true, id: (data as { id: string }).id }
+}
+
+// Book several slots in one go (best-effort): each slot is booked independently
+// via the race-safe createBooking; a conflict on one slot lands in `failed`
+// without affecting the others. De-duplicates and caps at 6 slots.
+export async function createBookings(
+  botId: string,
+  startsISO: string[],
+  name: string,
+  email: string,
+  note: string
+): Promise<{ booked: { id: string; start: string }[]; failed: { start: string; error: string }[] }> {
+  const unique = Array.from(new Set(startsISO)).slice(0, 6)
+  const booked: { id: string; start: string }[] = []
+  const failed: { start: string; error: string }[] = []
+  for (const start of unique) {
+    const r = await createBooking(botId, start, name, email, note)
+    if ('error' in r) failed.push({ start, error: r.error })
+    else booked.push({ id: r.id, start })
+  }
+  return { booked, failed }
 }
 
 export interface BookingRow {

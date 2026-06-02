@@ -17,8 +17,8 @@ import { notifyOwnerOfLead } from './lead-notify'
 import { sendLeadFollowup } from './lead-followup'
 import { checkRate } from './rate-limit'
 import { crawlSite } from './crawl'
-import { getAvailability, upsertAvailability, getAvailableSlots, createBooking, getBookings, getBookingsForFeed, Availability } from './scheduling'
-import { notifyBooking } from './booking-notify'
+import { getAvailability, upsertAvailability, getAvailableSlots, createBooking, createBookings, getBookings, getBookingsForFeed, Availability } from './scheduling'
+import { notifyBooking, notifyBookings } from './booking-notify'
 import { calendarToken, verifyCalendarToken } from './calendar-feed'
 import { createOrder, attachSession, markOrderPaid } from './website-orders'
 import { notifyWebsiteOrder } from './website-notify'
@@ -209,6 +209,7 @@ app.put('/api/availability', requireAuth, async (req: AuthedRequest, res) => {
     slot_minutes: typeof b.slot_minutes === 'number' ? b.slot_minutes : 30,
     window_days: typeof b.window_days === 'number' ? b.window_days : 30,
     send_invites: typeof b.send_invites === 'boolean' ? b.send_invites : true,
+    multi_day: typeof b.multiDay === 'boolean' ? b.multiDay : false,
   }
   try {
     const bot = await getBotByUser(req.userId!)
@@ -341,22 +342,45 @@ app.get('/api/slots', async (req, res) => {
   }
 })
 
-// Public: book an appointment
+// Public: book an appointment (single `start`, or several via `starts[]`)
+const slotLabel = (iso: string) => new Date(iso).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 app.post('/api/book', async (req, res) => {
   allowCors(res)
   if (tooMany(req, res, 'book', 10)) return
-  const { botId, start, name, email, note } = req.body ?? {}
+  const { botId, start, starts, name, email, note } = req.body ?? {}
   const emailOk = typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-  if (!botId || typeof start !== 'string' || typeof name !== 'string' || !name.trim() || !emailOk) {
-    return res.status(400).json({ error: 'botId, start, name, and a valid email are required' })
+  if (!botId || typeof name !== 'string' || !name.trim() || !emailOk) {
+    return res.status(400).json({ error: 'botId, name, and a valid email are required' })
   }
+  const noteStr = typeof note === 'string' ? note : ''
   try {
     const bot = await getBotById(botId)
     if (!bot) return res.status(404).json({ error: 'Bot not found' })
-    const result = await createBooking(botId, start, name.trim(), email, typeof note === 'string' ? note : '')
+
+    // multi-date path: best-effort, report any conflicts
+    if (Array.isArray(starts) && starts.length) {
+      const cleanStarts = starts.filter((s: unknown) => typeof s === 'string') as string[]
+      if (!cleanStarts.length) return res.status(400).json({ error: 'No valid dates provided' })
+      const { booked, failed } = await createBookings(botId, cleanStarts, name.trim(), email, noteStr)
+      if (booked.length === 1) {
+        notifyBooking(botId, booked[0].id, booked[0].start, slotLabel(booked[0].start), email, name.trim(), noteStr)
+          .catch(e => console.error('[booking-notify] failed:', e))
+      } else if (booked.length > 1) {
+        notifyBookings(botId, booked.map(b => ({ id: b.id, start: b.start, label: slotLabel(b.start) })), email, name.trim(), noteStr)
+          .catch(e => console.error('[booking-notify] failed:', e))
+      }
+      return res.json({
+        ok: true,
+        booked: booked.map(b => ({ start: b.start, label: slotLabel(b.start) })),
+        failed: failed.map(f => ({ start: f.start, label: slotLabel(f.start), error: f.error })),
+      })
+    }
+
+    // single-date path (unchanged behavior)
+    if (typeof start !== 'string') return res.status(400).json({ error: 'A date and time are required' })
+    const result = await createBooking(botId, start, name.trim(), email, noteStr)
     if ('error' in result) return res.status(409).json({ error: result.error })
-    const label = new Date(start).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
-    notifyBooking(botId, result.id, start, label, email, name.trim(), typeof note === 'string' ? note : '')
+    notifyBooking(botId, result.id, start, slotLabel(start), email, name.trim(), noteStr)
       .catch(e => console.error('[booking-notify] failed:', e))
     res.json({ ok: true })
   } catch (err) {
@@ -405,12 +429,13 @@ app.get('/api/bot-style', async (req, res) => {
     let bookingEnabled = false
     let bookingTimezone = ''
     let bookingWindowDays = 30
+    let multiDay = false
     try {
       const a = await getAvailability(botId)
-      if (a?.enabled) { bookingEnabled = true; bookingTimezone = a.timezone; bookingWindowDays = a.window_days }
+      if (a?.enabled) { bookingEnabled = true; bookingTimezone = a.timezone; bookingWindowDays = a.window_days; multiDay = a.multi_day === true }
     } catch { /* default false */ }
     const suggested = (bot.suggested_questions || '').split('\n').map(q => q.trim()).filter(Boolean).slice(0, 4)
-    res.json({ name: bot.name, accentColor: bot.accent_color, headerText: bot.header_text, greeting: bot.greeting, showBranding, bookingEnabled, bookingTimezone, bookingWindowDays, phone: bot.phone, contactEmail: bot.contact_email, suggestedQuestions: suggested, theme: bot.theme })
+    res.json({ name: bot.name, accentColor: bot.accent_color, headerText: bot.header_text, greeting: bot.greeting, showBranding, bookingEnabled, bookingTimezone, bookingWindowDays, multiDay, phone: bot.phone, contactEmail: bot.contact_email, suggestedQuestions: suggested, theme: bot.theme })
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
   }

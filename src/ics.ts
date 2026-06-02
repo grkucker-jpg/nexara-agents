@@ -68,3 +68,15 @@ export function buildIcsInvite(
 ): string {
   return wrapCalendar([vevent({ ...ev, status: 'CONFIRMED' })], 'REQUEST')
 }
+
+// Build a multi-event invitation (METHOD:REQUEST) covering several booked slots in one .ics.
+export function buildIcsInvites(
+  events: (IcsEvent & { uid: string })[],
+  organizerEmail: string,
+  attendeeEmail: string
+): string {
+  return wrapCalendar(
+    events.map(ev => vevent({ ...ev, status: 'CONFIRMED', organizerEmail, attendeeEmail })),
+    'REQUEST'
+  )
+}

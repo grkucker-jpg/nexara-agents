@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buildIcs, buildIcsCalendar, buildIcsInvite } from '../src/ics'
+import { buildIcs, buildIcsCalendar, buildIcsInvite, buildIcsInvites } from '../src/ics'
 
 describe('buildIcs', () => {
   it('builds a VEVENT with correct UTC DTSTART/DTEND and summary', () => {
@@ -60,6 +60,21 @@ describe('buildIcsInvite', () => {
     expect(ics).toContain('METHOD:REQUEST')
     expect(ics).toContain('UID:bk-1@nexara')
     expect(ics).toContain('ORGANIZER:mailto:onboarding@resend.dev')
+    expect(ics).toContain('ATTENDEE;RSVP=TRUE:mailto:visitor@x.com')
+    expect(ics).toContain('STATUS:CONFIRMED')
+  })
+})
+
+describe('buildIcsInvites', () => {
+  it('emits one REQUEST calendar with a VEVENT per booked slot', () => {
+    const ics = buildIcsInvites([
+      { uid: 'a@nexara', startISO: '2026-06-02T13:00:00.000Z', durationMinutes: 30, summary: 'Visit 1', description: '' },
+      { uid: 'b@nexara', startISO: '2026-06-04T13:00:00.000Z', durationMinutes: 30, summary: 'Visit 2', description: '' },
+    ], 'onboarding@resend.dev', 'visitor@x.com')
+    expect(ics.match(/METHOD:REQUEST/g)).toHaveLength(1)
+    expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(2)
+    expect(ics).toContain('UID:a@nexara')
+    expect(ics).toContain('UID:b@nexara')
     expect(ics).toContain('ATTENDEE;RSVP=TRUE:mailto:visitor@x.com')
     expect(ics).toContain('STATUS:CONFIRMED')
   })

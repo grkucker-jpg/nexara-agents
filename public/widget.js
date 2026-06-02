@@ -10,6 +10,7 @@
   var greeting = 'Hi! How can I help you today?'
   var opened = false
   var bookingOn = false
+  var multiDay = false
   var bizPhone = ''
   var contactEmail = ''
   var suggestedQuestions = []
@@ -121,6 +122,7 @@
         bookingOn = true
         bookingTz = s.bookingTimezone || ''
         bookingWindow = s.bookingWindowDays || 30
+        multiDay = s.multiDay === true
       }
       bizPhone = s.phone || ''
       contactEmail = s.contactEmail || ''
@@ -344,6 +346,7 @@
   function ymd(date) { return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate()) }
 
   function openBooking() {
+    if (multiDay) return openMultiBooking()
     var wrap = document.createElement('div')
     wrap.className = 'nx-msg nx-bot'
     var head = document.createElement('div')
@@ -377,6 +380,101 @@
 
     msgsEl.appendChild(wrap)
     msgsEl.scrollTop = msgsEl.scrollHeight
+  }
+
+  // Multi-date: add several date+time slots, then confirm them all at once.
+  function openMultiBooking() {
+    var wrap = document.createElement('div')
+    wrap.className = 'nx-msg nx-bot'
+    var head = document.createElement('div')
+    head.style.marginBottom = '6px'
+    head.textContent = 'Pick the dates you need (up to 6):'
+    wrap.appendChild(head)
+
+    var input = document.createElement('input')
+    input.type = 'date'; input.className = 'nx-date'
+    var today = new Date()
+    input.min = ymd(today)
+    input.max = ymd(new Date(today.getTime() + bookingWindow * 86400000))
+    wrap.appendChild(input)
+
+    if (bookingTz) {
+      var tz = document.createElement('div'); tz.className = 'nx-tz'
+      tz.textContent = 'Times shown in ' + bookingTz; wrap.appendChild(tz)
+    }
+
+    var slotsBox = document.createElement('div'); slotsBox.style.marginTop = '6px'; wrap.appendChild(slotsBox)
+    var chips = document.createElement('div'); chips.style.cssText = 'margin-top:8px;display:flex;flex-wrap:wrap;gap:6px'; wrap.appendChild(chips)
+
+    var formBox = document.createElement('div'); formBox.className = 'nx-bookform'; formBox.style.display = 'none'; formBox.style.marginTop = '8px'
+    formBox.innerHTML = '<input id="nx-mb-name" placeholder="Your name" />'
+      + '<input id="nx-mb-email" type="email" placeholder="you@email.com" />'
+      + '<input id="nx-mb-note" placeholder="Anything we should know? (optional)" />'
+      + '<button id="nx-mb-confirm">Confirm booking</button>'
+    wrap.appendChild(formBox)
+
+    msgsEl.appendChild(wrap); msgsEl.scrollTop = msgsEl.scrollHeight
+
+    var selected = [] // { start, label }
+    var confirmBtn = formBox.querySelector('#nx-mb-confirm')
+
+    function update() {
+      chips.innerHTML = ''
+      selected.forEach(function (s, i) {
+        var c = document.createElement('span'); c.className = 'nx-slot'; c.style.cursor = 'pointer'; c.title = 'Remove'
+        c.textContent = s.label + '  ✕'
+        c.addEventListener('click', function () { selected.splice(i, 1); update() })
+        chips.appendChild(c)
+      })
+      formBox.style.display = selected.length ? 'block' : 'none'
+      confirmBtn.textContent = selected.length > 1 ? ('Confirm ' + selected.length + ' dates') : 'Confirm booking'
+      msgsEl.scrollTop = msgsEl.scrollHeight
+    }
+
+    input.addEventListener('change', function () {
+      if (!input.value) return
+      slotsBox.textContent = 'Loading…'
+      fetch(ORIGIN + '/api/slots?botId=' + encodeURIComponent(botId) + '&date=' + encodeURIComponent(input.value))
+        .then(function (r) { return r.json() })
+        .then(function (data) {
+          if (!data.slots || !data.slots.length) { slotsBox.innerHTML = '<div class="nx-tz">No open times on that date.</div>'; return }
+          slotsBox.innerHTML = ''
+          data.slots.forEach(function (slot) {
+            var b = document.createElement('button'); b.className = 'nx-slot'
+            var parts = slot.label.split('·'); b.textContent = parts.length > 1 ? parts[1].trim() : slot.label
+            b.addEventListener('click', function () {
+              if (selected.some(function (s) { return s.start === slot.start })) return
+              if (selected.length >= 6) { addMsg('bot', 'That is the max of 6 dates per booking.'); return }
+              selected.push({ start: slot.start, label: slot.label }); b.disabled = true; update()
+            })
+            slotsBox.appendChild(b)
+          })
+          msgsEl.scrollTop = msgsEl.scrollHeight
+        })
+        .catch(function () { slotsBox.textContent = 'Could not load times, please try again.' })
+    })
+
+    confirmBtn.addEventListener('click', function () {
+      var name = formBox.querySelector('#nx-mb-name').value.trim()
+      var email = formBox.querySelector('#nx-mb-email').value.trim()
+      var note = formBox.querySelector('#nx-mb-note').value.trim()
+      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { addMsg('bot', 'Please enter your name and a valid email.'); return }
+      if (!selected.length) { addMsg('bot', 'Please add at least one date.'); return }
+      confirmBtn.disabled = true; confirmBtn.textContent = 'Booking…'
+      fetch(ORIGIN + '/api/book', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ botId: botId, starts: selected.map(function (s) { return s.start }), name: name, email: email, note: note }),
+      }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d } }) })
+        .then(function (res) {
+          if (!res.ok) { addMsg('bot', (res.d && res.d.error) || 'Could not book those dates.'); confirmBtn.disabled = false; update(); return }
+          var booked = res.d.booked || [], failed = res.d.failed || []
+          if (booked.length) addMsg('bot', '✅ Booked ' + booked.length + ' date' + (booked.length > 1 ? 's' : '') + ': ' + booked.map(function (b) { return b.label }).join(', ') + '. A confirmation is on its way to ' + email + '.')
+          if (failed.length) addMsg('bot', 'These were just taken, please pick another: ' + failed.map(function (f) { return f.label }).join(', ') + '.')
+          wrap.remove()
+          if (failed.length) openMultiBooking()
+        })
+        .catch(function () { addMsg('bot', 'Something went wrong, please try again.'); confirmBtn.disabled = false; update() })
+    })
   }
 
   function loadSlotsForDate(date, box) {

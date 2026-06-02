@@ -23,9 +23,9 @@ vi.mock('../src/supabase', () => ({
   }),
 }))
 
-import { getAvailability, upsertAvailability, getAvailableSlots, createBooking } from '../src/scheduling'
+import { getAvailability, upsertAvailability, getAvailableSlots, createBooking, createBookings } from '../src/scheduling'
 
-const AVAIL = { enabled: true, timezone: 'America/New_York', days: [1,2,3,4,5], open_time: '09:00', close_time: '11:00', slot_minutes: 30, window_days: 7, send_invites: true }
+const AVAIL = { enabled: true, timezone: 'America/New_York', days: [1,2,3,4,5], open_time: '09:00', close_time: '11:00', slot_minutes: 30, window_days: 7, send_invites: true, multi_day: false }
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -53,7 +53,7 @@ describe('getAvailability', () => {
 
 describe('upsertAvailability', () => {
   it('upserts on bot_id', async () => {
-    await upsertAvailability('bot-1', { enabled: true, timezone: 'UTC', days: [1], open_time: '08:00', close_time: '12:00', slot_minutes: 60, window_days: 14, send_invites: true })
+    await upsertAvailability('bot-1', { enabled: true, timezone: 'UTC', days: [1], open_time: '08:00', close_time: '12:00', slot_minutes: 60, window_days: 14, send_invites: true, multi_day: true })
     const arg = mockUpsert.mock.calls[0]
     expect(arg[0]).toMatchObject({ bot_id: 'bot-1', enabled: true, timezone: 'UTC', slot_minutes: 60 })
     expect(arg[1]).toEqual({ onConflict: 'bot_id' })
@@ -128,5 +128,32 @@ describe('createBooking', () => {
     mockInsert.mockReturnValueOnce({ select: () => ({ single: () => Promise.resolve({ data: null, error: { code: '23505', message: 'duplicate' } }) }) })
     const r = await createBooking('bot-1', slots[0].start, 'Jo', 'jo@x.com', '')
     expect(r).toEqual({ error: 'That slot was just taken — please pick another.' })
+  })
+})
+
+describe('createBookings (multi-date)', () => {
+  it('books every valid slot', async () => {
+    const { slots } = await getAvailableSlots('bot-1')
+    const r = await createBookings('bot-1', [slots[0].start, slots[1].start], 'Jo', 'jo@x.com', '')
+    expect(r.failed).toEqual([])
+    expect(r.booked.map(b => b.start)).toEqual([slots[0].start, slots[1].start])
+    expect(r.booked.every(b => b.id === 'bk-1')).toBe(true)
+  })
+
+  it('books the available slots and reports the conflicted one', async () => {
+    const { slots } = await getAvailableSlots('bot-1')
+    mockInsert
+      .mockReturnValueOnce({ select: () => ({ single: () => Promise.resolve({ data: { id: 'bk-1' }, error: null }) }) })
+      .mockReturnValueOnce({ select: () => ({ single: () => Promise.resolve({ data: null, error: { code: '23505', message: 'dup' } }) }) })
+    const r = await createBookings('bot-1', [slots[0].start, slots[1].start], 'Jo', 'jo@x.com', '')
+    expect(r.booked.map(b => b.start)).toEqual([slots[0].start])
+    expect(r.failed.map(f => f.start)).toEqual([slots[1].start])
+  })
+
+  it('de-duplicates and caps at 6 slots', async () => {
+    const { slots } = await getAvailableSlots('bot-1')
+    const many = slots.slice(0, 8).map(s => s.start).concat([slots[0].start])
+    const r = await createBookings('bot-1', many, 'Jo', 'jo@x.com', '')
+    expect(r.booked.length).toBe(6)
   })
 })
