@@ -4,45 +4,59 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nexara · AI customer support for small businesses</title>
+  <script>document.documentElement.classList.add('js')</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700;800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
-    :root{ --ink:#1c1b22; --soft:#5b5966; --line:#e9e7e4; --accent:#6d28d9; --accent-2:#7c3aed; --paper:#faf9f7; }
+    :root{
+      --ink:#15201c; --soft:#4d5a56; --line:#e4e9e6;
+      --accent:#0b6157;      /* inline text / links (safe contrast) */
+      --accent-2:#0f766e;    /* fills, logo */
+      --accent-3:#0c5d54;    /* hover */
+      --paper:#f3f6f4;       /* alt-section bg, cool green-tinted */
+    }
     *{font-family:'Hanken Grotesk',ui-sans-serif,system-ui,sans-serif}
-    h1,h2,h3,.display{font-family:'Schibsted Grotesk',sans-serif;letter-spacing:-.022em;color:var(--ink)}
-    body{background:#ffffff;color:var(--soft);-webkit-font-smoothing:antialiased}
+    h1,h2,h3,.display{font-family:'Schibsted Grotesk',sans-serif;letter-spacing:-.022em;color:var(--ink);text-wrap:balance}
+    p{text-wrap:pretty}
+    body{background:#ffffff;color:var(--soft);-webkit-font-smoothing:antialiased;overflow-x:hidden}
     .ink{color:var(--ink)} .accent{color:var(--accent)}
-    .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
-    .reveal.in{opacity:1;transform:none}
+    /* Reveal: visible by default; JS opts into the animation, with a safety net so content never ships blank */
+    .reveal{opacity:1;transform:none}
+    html.js .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
+    html.js .reveal.in{opacity:1;transform:none}
     .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:15px;border-radius:12px;padding:13px 22px;cursor:pointer;transition:transform .18s ease,background .18s ease,box-shadow .18s ease;white-space:nowrap}
-    .btn-primary{background:var(--accent-2);color:#fff;box-shadow:0 8px 22px -8px rgba(109,40,217,.55)}
-    .btn-primary:hover{background:var(--accent);transform:translateY(-1px);box-shadow:0 12px 28px -8px rgba(109,40,217,.6)}
+    .btn-primary{background:var(--accent-2);color:#fff;box-shadow:0 8px 22px -10px rgba(15,118,110,.6)}
+    .btn-primary:hover{background:var(--accent-3);transform:translateY(-1px);box-shadow:0 14px 30px -10px rgba(15,118,110,.65)}
+    .btn-primary:active{transform:translateY(0)}
     .btn-soft{background:#fff;color:var(--ink);border:1px solid var(--line)}
-    .btn-soft:hover{border-color:#d4d1cc;transform:translateY(-1px)}
-    .card{background:#fff;border:1px solid var(--line);border-radius:20px}
+    .btn-soft:hover{border-color:#cdd6d2;transform:translateY(-1px)}
+    .btn-soft:active{transform:translateY(0)}
+    .card{background:#fff;border:1px solid var(--line);border-radius:20px;transition:border-color .2s ease,box-shadow .25s ease}
+    .card:hover{border-color:#d4ddd8;box-shadow:0 18px 42px -30px rgba(21,32,28,.22)}
     .pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;border-radius:999px;padding:6px 13px}
-    .soft-shadow{box-shadow:0 30px 60px -30px rgba(28,27,34,.22)}
+    .soft-shadow{box-shadow:0 30px 60px -32px rgba(21,32,28,.26)}
     .navbar{transition:background .35s ease,border-color .35s ease,box-shadow .35s ease;border-bottom:1px solid transparent}
     .navbar.solid{background:rgba(255,255,255,.82);backdrop-filter:blur(16px);border-bottom-color:var(--line)}
-    ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:#d9d6d1;border-radius:9px}
+    a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;border-radius:10px}
+    ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:#cdd6d2;border-radius:9px}
     /* hero background: soft accent wash + faint masked grid for depth */
     .hero-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-    .hero-bg::before{content:"";position:absolute;inset:0;background:radial-gradient(58% 55% at 50% -10%, rgba(109,40,217,.13), transparent 62%)}
+    .hero-bg::before{content:"";position:absolute;inset:0;background:radial-gradient(56% 52% at 50% -10%, rgba(15,118,110,.12), transparent 62%)}
     .hero-bg::after{content:"";position:absolute;inset:0;
-      background-image:linear-gradient(rgba(28,27,34,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(28,27,34,.045) 1px,transparent 1px);
+      background-image:linear-gradient(rgba(21,32,28,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(21,32,28,.05) 1px,transparent 1px);
       background-size:56px 56px;
-      -webkit-mask-image:radial-gradient(ellipse 78% 62% at 50% 2%, #000, transparent 72%);
-      mask-image:radial-gradient(ellipse 78% 62% at 50% 2%, #000, transparent 72%)}
+      -webkit-mask-image:radial-gradient(ellipse 78% 60% at 50% 2%, #000, transparent 72%);
+      mask-image:radial-gradient(ellipse 78% 60% at 50% 2%, #000, transparent 72%)}
     .cta-dark{position:relative;overflow:hidden}
-    .cta-dark::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(62% 85% at 50% -5%, rgba(124,58,237,.26), transparent 58%)}
+    .cta-dark::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(62% 85% at 50% -5%, rgba(15,118,110,.34), transparent 58%)}
     .cta-dark::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
-      background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+      background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
       background-size:56px 56px;
       -webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 0%, #000, transparent 70%);
       mask-image:radial-gradient(ellipse 70% 60% at 50% 0%, #000, transparent 70%)}
-    @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}*{transition:none!important}}
+    @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}html.js .reveal{opacity:1;transform:none;transition:none}*{transition:none!important;animation:none!important}}
   </style>
 </head>
 <body class="antialiased">
@@ -70,18 +84,18 @@
 </nav>
 
 <!-- HERO -->
-<header id="top" class="relative pt-32 pb-20 md:pt-40 md:pb-28">
+<header id="top" class="relative pt-28 md:pt-36 pb-12 md:pb-16">
   <div class="hero-bg"></div>
-  <div class="max-w-6xl mx-auto px-6 grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+  <div class="max-w-6xl mx-auto px-6 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
     <div class="lg:col-span-6">
-      <div class="pill reveal" style="background:rgba(109,40,217,.08);color:var(--accent)">
+      <div class="pill reveal" style="background:rgba(15,118,110,.08);color:var(--accent)">
         <span style="width:7px;height:7px;border-radius:50%;background:var(--accent-2);display:inline-block"></span>
         AI customer support
       </div>
       <h1 class="reveal text-[42px] sm:text-[56px] lg:text-[64px] font-bold leading-[1.04] mt-6">
         Your front desk,<br/><span class="accent">answered 24/7.</span>
       </h1>
-      <p class="reveal text-[18px] md:text-[19px] mt-6 max-w-[30rem] leading-relaxed">
+      <p class="reveal text-[18px] md:text-[19px] mt-6 max-w-[31rem] leading-relaxed">
         Nexara puts an AI assistant on your website that answers questions, books appointments, and captures leads, around the clock.
       </p>
       <div class="reveal flex flex-col sm:flex-row gap-3 mt-8">
@@ -91,39 +105,56 @@
           Watch the demo
         </a>
       </div>
-      <p class="reveal text-[14px] mt-6" style="color:var(--soft)">Already set up? <a href="/dashboard" class="accent font-semibold hover:underline">Go to your dashboard →</a></p>
+      <div class="reveal flex flex-wrap items-center gap-x-5 gap-y-2 mt-7 text-[14px] font-medium" style="color:var(--soft)">
+        <span class="inline-flex items-center gap-1.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#0f766e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>No credit card</span>
+        <span class="inline-flex items-center gap-1.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#0f766e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Live in five minutes</span>
+        <span class="inline-flex items-center gap-1.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#0f766e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Cancel anytime</span>
+      </div>
     </div>
 
     <div class="lg:col-span-6 reveal">
       <div class="relative">
         <div class="rounded-[26px] overflow-hidden soft-shadow border" style="border-color:var(--line)">
-          <img src="/cafe-hero.png" alt="A bright, welcoming small-business interior" class="w-full h-[420px] md:h-[500px] object-cover" loading="eager" />
+          <img src="/cafe-hero.png" alt="A bright, welcoming small-business interior" class="w-full h-[380px] md:h-[460px] object-cover" loading="eager" />
         </div>
         <!-- widget preview card -->
-        <div class="card soft-shadow absolute -bottom-6 -left-4 sm:-left-8 w-[270px] p-0 overflow-hidden">
-          <div class="px-4 py-3 text-white text-[14px] font-semibold" style="background:var(--accent-2)">The Pampered Paw</div>
+        <div class="card soft-shadow absolute -bottom-6 -left-3 sm:-left-7 w-[266px] p-0 overflow-hidden">
+          <div class="px-4 py-3 text-white text-[14px] font-semibold flex items-center gap-2" style="background:var(--accent-2)">
+            <span class="w-2 h-2 rounded-full bg-white/90"></span>The Pampered Paw
+          </div>
           <div class="p-3.5 space-y-2.5">
-            <div class="text-[13px] leading-snug px-3 py-2 rounded-xl rounded-tl-sm" style="background:#f4f3f1;color:var(--ink)">Hi! Are you open this Saturday?</div>
-            <div class="text-[13px] leading-snug px-3 py-2 rounded-xl rounded-tl-sm" style="background:#f4f3f1;color:var(--ink)">Yes, 10am to 6pm. Want me to book you in?</div>
-            <button class="w-full text-[13px] font-semibold py-2 rounded-xl text-white" style="background:var(--accent-2)">📅 Book appointment</button>
+            <div class="text-[13px] leading-snug px-3 py-2 rounded-xl rounded-tl-sm" style="background:#f0f3f1;color:var(--ink)">Hi! Are you open this Saturday?</div>
+            <div class="text-[13px] leading-snug px-3 py-2 rounded-xl rounded-tl-sm" style="background:#f0f3f1;color:var(--ink)">Yes, 10am to 6pm. Want me to book you in?</div>
+            <button class="w-full text-[13px] font-semibold py-2 rounded-xl text-white" style="background:var(--accent-2)">Book appointment</button>
           </div>
         </div>
       </div>
     </div>
   </div>
-  <div class="max-w-6xl mx-auto px-6 mt-16 md:mt-24">
-    <p class="reveal text-[13px] text-center" style="color:#9b988f">Drops onto Wix, Squarespace, Shopify, WordPress, or any website in one line of code.</p>
-  </div>
 </header>
 
+<!-- COMPATIBILITY STRIP -->
+<section class="border-y" style="border-color:var(--line)">
+  <div class="max-w-6xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-center gap-x-7 gap-y-3">
+    <span class="text-[13.5px] font-medium" style="color:var(--soft)">One line of code, works on</span>
+    <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[14px] font-semibold" style="color:#5a6863">
+      <span>Wix</span><span aria-hidden="true" style="color:var(--line)">·</span>
+      <span>Squarespace</span><span aria-hidden="true" style="color:var(--line)">·</span>
+      <span>Shopify</span><span aria-hidden="true" style="color:var(--line)">·</span>
+      <span>WordPress</span><span aria-hidden="true" style="color:var(--line)">·</span>
+      <span>Webflow</span>
+    </div>
+  </div>
+</section>
+
 <!-- HOW IT WORKS -->
-<section id="how-it-works" class="py-20 md:py-28" style="background:var(--paper)">
+<section id="how-it-works" class="py-16 md:py-24" style="background:var(--paper)">
   <div class="max-w-6xl mx-auto px-6">
     <div class="reveal max-w-2xl">
       <h2 class="text-[32px] md:text-[46px] font-bold leading-[1.08]">Live in three steps.</h2>
       <p class="text-[17px] mt-4">No training, no developers. If you can copy and paste, you can set it up.</p>
     </div>
-    <div class="grid md:grid-cols-3 gap-6 mt-14">
+    <div class="grid md:grid-cols-3 gap-6 mt-12">
       <div class="reveal card p-7">
         <div class="text-[13px] font-bold accent">01</div>
         <h3 class="text-[20px] font-bold mt-3 ink">Add your knowledge</h3>
@@ -144,18 +175,18 @@
 </section>
 
 <!-- FEATURES (bento) -->
-<section id="features" class="py-20 md:py-28">
+<section id="features" class="py-16 md:py-24">
   <div class="max-w-6xl mx-auto px-6">
-    <div class="reveal max-w-2xl mb-12">
+    <div class="reveal max-w-2xl mb-11">
       <h2 class="text-[32px] md:text-[46px] font-bold leading-[1.08]">One assistant, the whole front desk.</h2>
       <p class="text-[17px] mt-4">Everything a small business needs a real person for, handled the moment a visitor lands on your site.</p>
     </div>
     <div class="grid md:grid-cols-3 gap-5">
       <!-- wide tile -->
-      <div class="reveal card md:col-span-2 p-8 flex flex-col justify-between" style="background:linear-gradient(135deg,rgba(109,40,217,.06),rgba(124,58,237,.02))">
+      <div class="reveal card md:col-span-2 p-8 flex flex-col justify-between" style="background:linear-gradient(135deg,rgba(15,118,110,.06),rgba(13,148,136,.02))">
         <div>
-          <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:rgba(109,40,217,.12)">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.3 8.4 8.4 0 0 1-3.8-.9L3 20l1.1-3.2A8.4 8.4 0 1 1 21 11.5z"/></svg>
+          <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:rgba(15,118,110,.12)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.3 8.4 8.4 0 0 1-3.8-.9L3 20l1.1-3.2A8.4 8.4 0 1 1 21 11.5z"/></svg>
           </div>
           <h3 class="text-[24px] font-bold mt-5 ink">Answers questions instantly</h3>
           <p class="text-[15.5px] mt-3 leading-relaxed max-w-md">Trained only on what you give it, so it answers accurately and never makes things up. When it does not know, it offers to take the visitor's email.</p>
@@ -168,30 +199,30 @@
       </div>
       <!-- tall tile -->
       <div class="reveal card p-8">
-        <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:rgba(109,40,217,.1)">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg>
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:rgba(15,118,110,.1)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg>
         </div>
         <h3 class="text-[20px] font-bold mt-5 ink">Books appointments</h3>
         <p class="text-[15px] mt-2.5 leading-relaxed">Visitors pick a time right inside the chat. You both get a confirmation and a calendar invite.</p>
       </div>
       <!-- three tiles -->
       <div class="reveal card p-8">
-        <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:rgba(109,40,217,.1)">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg>
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:rgba(15,118,110,.1)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg>
         </div>
         <h3 class="text-[20px] font-bold mt-5 ink">Captures and follows up leads</h3>
         <p class="text-[15px] mt-2.5 leading-relaxed">Grabs the visitor's email and sends an instant AI follow-up, so a missed message never becomes a lost sale.</p>
       </div>
       <div class="reveal card p-8">
-        <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:rgba(109,40,217,.1)">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:rgba(15,118,110,.1)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
         </div>
         <h3 class="text-[20px] font-bold mt-5 ink">Installs in one line</h3>
         <p class="text-[15px] mt-2.5 leading-relaxed">One script tag, like adding Google Analytics. Works on every site builder, no plugins to wrangle.</p>
       </div>
       <div class="reveal card p-8">
-        <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:rgba(109,40,217,.1)">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="12" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="13" r="2.5"/><path d="M12 22a10 10 0 1 1 8-4c-1 1.3-3 .6-4-.5"/></svg>
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:rgba(15,118,110,.1)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="12" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="13" r="2.5"/><path d="M12 22a10 10 0 1 1 8-4c-1 1.3-3 .6-4-.5"/></svg>
         </div>
         <h3 class="text-[20px] font-bold mt-5 ink">Looks like your brand</h3>
         <p class="text-[15px] mt-2.5 leading-relaxed">Set the color, greeting, and quick actions. It blends into your site instead of sitting on top of it.</p>
@@ -201,9 +232,9 @@
 </section>
 
 <!-- PRICING -->
-<section id="pricing" class="py-20 md:py-28" style="background:var(--paper)">
+<section id="pricing" class="py-16 md:py-24" style="background:var(--paper)">
   <div class="max-w-6xl mx-auto px-6">
-    <div class="reveal max-w-2xl mb-12">
+    <div class="reveal max-w-2xl mb-11">
       <h2 class="text-[32px] md:text-[46px] font-bold leading-[1.08]">Start free. Scale when it pays for itself.</h2>
       <p class="text-[17px] mt-4">No setup fees, no contracts. Cancel any time.</p>
     </div>
@@ -213,23 +244,23 @@
         <div class="mt-3 mb-1"><span class="text-[40px] font-bold ink">$0</span><span class="text-[15px]" style="color:var(--soft)"> / month</span></div>
         <p class="text-[14px] mb-6" style="color:var(--soft)">To try it on your site.</p>
         <ul class="space-y-3 text-[15px] ink mb-8">
-          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>100 replies / month</li>
-          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Answers, bookings &amp; lead capture</li>
-          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>One-line install</li>
+          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>100 replies / month</li>
+          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Answers, bookings &amp; lead capture</li>
+          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>One-line install</li>
         </ul>
         <a href="/login" class="btn btn-soft mt-auto w-full">Get started</a>
       </div>
 
-      <div class="reveal p-8 flex flex-col rounded-[20px] relative" style="background:var(--ink);color:#e9e7e4">
+      <div class="reveal p-8 flex flex-col rounded-[20px] relative soft-shadow" style="background:var(--ink);color:#dce5e1">
         <span class="pill absolute -top-3 left-8" style="background:var(--accent-2);color:#fff">Most popular</span>
         <h3 class="text-[18px] font-bold text-white">Pro</h3>
-        <div class="mt-3 mb-1"><span class="text-[40px] font-bold text-white">$49</span><span class="text-[15px]" style="color:#a8a5b0"> / month</span></div>
-        <p class="text-[14px] mb-6" style="color:#a8a5b0">For a real, growing customer load.</p>
-        <ul class="space-y-3 text-[15px] mb-8" style="color:#e9e7e4">
-          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#a78bfa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>2,000 replies / month</li>
-          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#a78bfa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Everything in Free</li>
-          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#a78bfa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Instant lead follow-up emails</li>
-          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#a78bfa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Calendar sync &amp; priority support</li>
+        <div class="mt-3 mb-1"><span class="text-[40px] font-bold text-white">$49</span><span class="text-[15px]" style="color:#9fb0aa"> / month</span></div>
+        <p class="text-[14px] mb-6" style="color:#9fb0aa">For a real, growing customer load.</p>
+        <ul class="space-y-3 text-[15px] mb-8" style="color:#dce5e1">
+          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>2,000 replies / month</li>
+          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Everything in Free</li>
+          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Instant lead follow-up emails</li>
+          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Calendar sync &amp; priority support</li>
         </ul>
         <a href="/login" class="btn btn-primary mt-auto w-full">Start Pro</a>
       </div>
@@ -239,9 +270,9 @@
         <div class="mt-3 mb-1"><span class="text-[40px] font-bold ink">$99</span><span class="text-[15px]" style="color:var(--soft)"> / month</span></div>
         <p class="text-[14px] mb-6" style="color:var(--soft)">High volume, fully white-labeled.</p>
         <ul class="space-y-3 text-[15px] ink mb-8">
-          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>10,000 replies / month</li>
-          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Everything in Pro</li>
-          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>No "Powered by Nexara" badge</li>
+          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>10,000 replies / month</li>
+          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Everything in Pro</li>
+          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>No "Powered by Nexara" badge</li>
         </ul>
         <a href="/login" class="btn btn-soft mt-auto w-full">Choose Business</a>
       </div>
@@ -250,11 +281,11 @@
 </section>
 
 <!-- CUSTOM WEBSITES -->
-<section id="websites" class="py-20 md:py-28">
+<section id="websites" class="py-16 md:py-24">
   <div class="max-w-6xl mx-auto px-6">
     <div class="card overflow-hidden grid lg:grid-cols-2">
       <div class="p-9 md:p-12 reveal">
-        <span class="pill" style="background:rgba(109,40,217,.08);color:var(--accent)">Done for you</span>
+        <span class="pill" style="background:rgba(15,118,110,.08);color:var(--accent)">Done for you</span>
         <h2 class="text-[30px] md:text-[40px] font-bold leading-[1.08] mt-5">Need the website too?</h2>
         <p class="text-[17px] mt-4 leading-relaxed max-w-md">We hand-build a fast, modern site for your business, with the AI assistant built in and answering customers the day it launches.</p>
         <a href="/websites" class="btn btn-primary mt-7">Get a custom website</a>
@@ -263,10 +294,10 @@
         <div class="w-full">
           <div class="flex items-baseline gap-2"><span class="text-[44px] font-bold ink display">$499</span><span class="text-[15px]" style="color:var(--soft)">one-time</span></div>
           <ul class="space-y-3 text-[15px] ink mt-6">
-            <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>1 to 3 pages, designed to your brand</li>
-            <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Mobile-friendly and fast-loading</li>
-            <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Contact form and basic SEO</li>
-            <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Optional AI assistant, $49/mo</li>
+            <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>1 to 3 pages, designed to your brand</li>
+            <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Mobile-friendly and fast-loading</li>
+            <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Contact form and basic SEO</li>
+            <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Optional AI assistant, $49/mo</li>
           </ul>
         </div>
       </div>
@@ -275,10 +306,10 @@
 </section>
 
 <!-- FINAL CTA + WAITLIST -->
-<section class="cta-dark py-20 md:py-28" style="background:var(--ink)">
+<section class="cta-dark py-16 md:py-24" style="background:var(--ink)">
   <div class="relative z-10 max-w-3xl mx-auto px-6 text-center reveal">
     <h2 class="text-[34px] md:text-[52px] font-bold leading-[1.06] text-white">Put it to work on your site today.</h2>
-    <p class="text-[17px] mt-5 max-w-xl mx-auto" style="color:#b3b0bb">Start free, or join the early list for product updates. No credit card to begin.</p>
+    <p class="text-[17px] mt-5 max-w-xl mx-auto" style="color:#a9b8b2">Start free, or join the early list for product updates. No credit card to begin.</p>
 
     <form id="waitlist-form" class="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-lg mx-auto mt-9">
       <input id="waitlist-email" type="email" required placeholder="you@yourbusiness.com"
@@ -286,12 +317,12 @@
         style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#fff" />
       <button type="submit" id="waitlist-btn" class="btn btn-primary w-full sm:w-auto">Join the list</button>
     </form>
-    <p id="waitlist-status" class="text-[14px] mt-4 h-5" style="color:#b3b0bb"></p>
+    <p id="waitlist-status" class="text-[14px] mt-4 h-5" style="color:#a9b8b2"></p>
 
     <div class="flex items-center justify-center gap-5 mt-3 text-[14px]">
       <a href="/login" class="text-white font-semibold hover:underline">Start free →</a>
-      <a href="/video" style="color:#b3b0bb" class="hover:text-white transition-colors">Watch the demo</a>
-      <a href="/demo" target="_blank" style="color:#b3b0bb" class="hover:text-white transition-colors">Try it live</a>
+      <a href="/video" style="color:#a9b8b2" class="hover:text-white transition-colors">Watch the demo</a>
+      <a href="/demo" target="_blank" style="color:#a9b8b2" class="hover:text-white transition-colors">Try it live</a>
     </div>
   </div>
 </section>
@@ -329,7 +360,7 @@
         </div>
       </div>
     </div>
-    <div class="mt-12 pt-6 text-[13px]" style="border-top:1px solid var(--line);color:#9b988f">© 2026 Nexara. All rights reserved.</div>
+    <div class="mt-12 pt-6 text-[13px]" style="border-top:1px solid var(--line);color:#6f7b77">© 2026 Nexara. All rights reserved.</div>
   </div>
 </footer>
 
@@ -339,11 +370,15 @@
   function onScroll(){ nav.classList.toggle('solid', window.scrollY > 24); }
   onScroll(); window.addEventListener('scroll', onScroll, { passive:true });
 
-  // scroll reveal
+  // scroll reveal (enhances an already-visible default; never gates content)
   var io = new IntersectionObserver(function(entries){
     entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, { threshold:0.12 });
-  document.querySelectorAll('.reveal').forEach(function(el, i){ el.style.transitionDelay = (Math.min(i, 4) * 0.04) + 's'; io.observe(el); });
+  }, { threshold:0.12, rootMargin:'0px 0px -6% 0px' });
+  document.querySelectorAll('.reveal').forEach(function(el, i){ el.style.transitionDelay = (Math.min(i, 4) * 0.05) + 's'; io.observe(el); });
+  // safety net: if anything is still hidden shortly after load, show it
+  window.addEventListener('load', function(){
+    setTimeout(function(){ document.querySelectorAll('.reveal:not(.in)').forEach(function(el){ el.classList.add('in'); }); }, 1200);
+  });
 
   // waitlist form (unchanged behavior)
   document.getElementById('waitlist-form').addEventListener('submit', async function (e) {
@@ -355,7 +390,7 @@
     try {
       var res = await fetch('/api/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email }) });
       var data = await res.json();
-      if (res.ok) { status.style.color = '#86efac'; status.textContent = "You're on the list. Check your inbox."; document.getElementById('waitlist-email').value = ''; }
+      if (res.ok) { status.style.color = '#5eead4'; status.textContent = "You're on the list. Check your inbox."; document.getElementById('waitlist-email').value = ''; }
       else { status.style.color = '#fca5a5'; status.textContent = data.error || 'Something went wrong. Try again.'; }
     } catch (err) { status.style.color = '#fca5a5'; status.textContent = 'Network error. Please try again.'; }
     finally { btn.disabled = false; btn.textContent = 'Join the list'; }
