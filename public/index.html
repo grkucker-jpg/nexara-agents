@@ -312,7 +312,9 @@
     <p class="text-[17px] mt-5 max-w-xl mx-auto" style="color:#a9b8b2">Start free, or join the early list for product updates. No credit card to begin.</p>
 
     <form id="waitlist-form" class="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-lg mx-auto mt-9">
-      <input id="waitlist-email" type="email" required placeholder="you@yourbusiness.com"
+      <label for="waitlist-email" class="sr-only">Email address</label>
+      <input id="waitlist-email" name="email" type="email" required autocomplete="email" placeholder="you@yourbusiness.com"
+        aria-label="Email address"
         class="w-full px-5 py-3.5 rounded-xl text-[15px] outline-none"
         style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#fff" />
       <button type="submit" id="waitlist-btn" class="btn btn-primary w-full sm:w-auto">Join the list</button>
