@@ -3,691 +3,347 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nexara — AI Automation That Actually Works</title>
+  <title>Nexara · AI customer support for small businesses</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700;800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
-    * { font-family: 'Inter', sans-serif; }
-    body { background-color: #060612; color: #E2E8F0; overflow-x: hidden; }
-
-    .aurora-blob {
-      position: absolute; border-radius: 50%;
-      filter: blur(120px); opacity: 0.13;
-      animation: aurora 20s ease-in-out infinite;
-    }
-    @keyframes aurora {
-      0%,100% { transform: translateY(0) scale(1); }
-      33%      { transform: translateY(-30px) scale(1.05); }
-      66%      { transform: translateY(20px) scale(0.97); }
-    }
-
-    .gradient-text {
-      background: linear-gradient(135deg, #A78BFA 0%, #60A5FA 45%, #34D399 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-    }
-
-    .glass {
-      background: rgba(255,255,255,0.04);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255,255,255,0.08);
-      transition: all 0.25s ease;
-    }
-    .glass:hover {
-      background: rgba(255,255,255,0.07);
-      border-color: rgba(167,139,250,0.25);
-      transform: translateY(-2px);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #7C3AED, #4F46E5);
-      box-shadow: 0 0 24px rgba(124,58,237,0.35);
-      transition: all 0.2s ease;
-    }
-    .btn-primary:hover {
-      box-shadow: 0 0 40px rgba(124,58,237,0.55);
-      transform: translateY(-1px);
-    }
-
-    .grid-bg {
-      background-image:
-        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
-      background-size: 60px 60px;
-    }
-    .dot-pattern {
-      background-image: radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px);
-      background-size: 28px 28px;
-    }
-
-    @keyframes fade-up {
-      from { opacity: 0; transform: translateY(24px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    .fade-up { animation: fade-up 0.7s ease forwards; }
-    .d1 { animation-delay: 0.1s; opacity: 0; }
-    .d2 { animation-delay: 0.2s; opacity: 0; }
-    .d3 { animation-delay: 0.3s; opacity: 0; }
-    .d4 { animation-delay: 0.4s; opacity: 0; }
-    .d5 { animation-delay: 0.5s; opacity: 0; }
-
-    .nav-blur {
-      background: rgba(6,6,18,0.85);
-      backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(255,255,255,0.05);
-    }
-
-    .stat-text {
-      background: linear-gradient(135deg, #A78BFA, #60A5FA);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-    }
-
-    .pricing-popular {
-      background: linear-gradient(135deg, rgba(124,58,237,0.14), rgba(79,70,229,0.08));
-      border: 1px solid rgba(167,139,250,0.35);
-      box-shadow: 0 0 48px rgba(124,58,237,0.12);
-    }
-
-    .icon-wrap {
-      transition: all 0.25s ease;
-    }
-    .glass:hover .icon-wrap {
-      box-shadow: 0 0 20px rgba(167,139,250,0.3);
-    }
-
-    ::-webkit-scrollbar { width: 5px; }
-    ::-webkit-scrollbar-track { background: #060612; }
-    ::-webkit-scrollbar-thumb { background: #7C3AED; border-radius: 3px; }
-
-    @keyframes pulse-dot {
-      0%,100% { opacity: 1; } 50% { opacity: 0.4; }
-    }
-    .pulse-dot { animation: pulse-dot 1.8s ease-in-out infinite; }
-
-    @keyframes flow-line {
-      0%   { stroke-dashoffset: 100; }
-      100% { stroke-dashoffset: 0; }
-    }
+    :root{ --ink:#1c1b22; --soft:#5b5966; --line:#e9e7e4; --accent:#6d28d9; --accent-2:#7c3aed; --paper:#faf9f7; }
+    *{font-family:'Hanken Grotesk',ui-sans-serif,system-ui,sans-serif}
+    h1,h2,h3,.display{font-family:'Schibsted Grotesk',sans-serif;letter-spacing:-.022em;color:var(--ink)}
+    body{background:#ffffff;color:var(--soft);-webkit-font-smoothing:antialiased}
+    .ink{color:var(--ink)} .accent{color:var(--accent)}
+    .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
+    .reveal.in{opacity:1;transform:none}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:15px;border-radius:12px;padding:13px 22px;cursor:pointer;transition:transform .18s ease,background .18s ease,box-shadow .18s ease;white-space:nowrap}
+    .btn-primary{background:var(--accent-2);color:#fff;box-shadow:0 8px 22px -8px rgba(109,40,217,.55)}
+    .btn-primary:hover{background:var(--accent);transform:translateY(-1px);box-shadow:0 12px 28px -8px rgba(109,40,217,.6)}
+    .btn-soft{background:#fff;color:var(--ink);border:1px solid var(--line)}
+    .btn-soft:hover{border-color:#d4d1cc;transform:translateY(-1px)}
+    .card{background:#fff;border:1px solid var(--line);border-radius:20px}
+    .pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;border-radius:999px;padding:6px 13px}
+    .soft-shadow{box-shadow:0 30px 60px -30px rgba(28,27,34,.22)}
+    .navbar{transition:background .35s ease,border-color .35s ease,box-shadow .35s ease;border-bottom:1px solid transparent}
+    .navbar.solid{background:rgba(255,255,255,.82);backdrop-filter:blur(16px);border-bottom-color:var(--line)}
+    ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:#d9d6d1;border-radius:9px}
+    @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}*{transition:none!important}}
   </style>
 </head>
 <body class="antialiased">
 
-<!-- ── NAVBAR ── -->
-<nav class="nav-blur fixed top-0 left-0 right-0 z-50">
-  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-    <div class="flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-lg btn-primary flex items-center justify-center flex-shrink-0">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="white" stroke-width="0"/>
-        </svg>
-      </div>
-      <span class="font-extrabold text-lg text-white tracking-tight">Nexara</span>
+<!-- NAV -->
+<nav class="navbar fixed top-0 left-0 right-0 z-50" id="nav">
+  <div class="max-w-6xl mx-auto px-6 h-[68px] flex items-center justify-between">
+    <a href="#top" class="flex items-center gap-2.5">
+      <span class="w-8 h-8 rounded-[10px] flex items-center justify-center" style="background:var(--accent-2)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="white"/></svg>
+      </span>
+      <span class="font-extrabold text-[19px] ink tracking-tight">Nexara</span>
+    </a>
+    <div class="hidden md:flex items-center gap-8 text-[14px] font-medium" style="color:var(--soft)">
+      <a href="#how-it-works" class="hover:text-[color:var(--ink)] transition-colors">How it works</a>
+      <a href="#features" class="hover:text-[color:var(--ink)] transition-colors">Features</a>
+      <a href="#pricing" class="hover:text-[color:var(--ink)] transition-colors">Pricing</a>
+      <a href="#websites" class="hover:text-[color:var(--ink)] transition-colors">Websites</a>
     </div>
-
-    <div class="hidden md:flex items-center gap-7">
-      <a href="#features"     class="text-sm text-slate-400 hover:text-white transition-colors cursor-pointer">Features</a>
-      <a href="#how-it-works" class="text-sm text-slate-400 hover:text-white transition-colors cursor-pointer">How it works</a>
-      <a href="#pricing"      class="text-sm text-slate-400 hover:text-white transition-colors cursor-pointer">Pricing</a>
-      <a href="#websites"     class="text-sm text-slate-400 hover:text-white transition-colors cursor-pointer">Websites</a>
-      <a href="#testimonials" class="text-sm text-slate-400 hover:text-white transition-colors cursor-pointer">Customers</a>
-    </div>
-
     <div class="flex items-center gap-3">
-      <a href="/dashboard" class="hidden md:block text-sm text-slate-300 hover:text-white transition-colors cursor-pointer">Dashboard</a>
-      <a href="/login" class="btn-primary text-sm text-white font-semibold px-5 py-2.5 rounded-lg cursor-pointer">Start free</a>
+      <a href="/dashboard" class="hidden md:block text-[14px] font-medium hover:text-[color:var(--ink)] transition-colors" style="color:var(--soft)">Dashboard</a>
+      <a href="/login" class="btn btn-primary" style="padding:9px 18px;font-size:14px">Start free</a>
     </div>
   </div>
 </nav>
 
-<!-- ── HERO ── -->
-<section class="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
-  <div class="absolute inset-0 grid-bg"></div>
-  <div class="aurora-blob w-[650px] h-[650px] bg-violet-600 -top-32 -left-48"></div>
-  <div class="aurora-blob w-[550px] h-[550px] bg-blue-700 -bottom-20 -right-32" style="animation-delay:8s"></div>
-  <div class="aurora-blob w-[400px] h-[400px] bg-emerald-700 bottom-24 left-1/3" style="animation-delay:15s"></div>
-
-  <div class="relative z-10 max-w-5xl mx-auto px-6 text-center">
-    <!-- Badge -->
-    <div class="fade-up inline-flex items-center gap-2 bg-violet-500/10 border border-violet-500/20 rounded-full px-4 py-1.5 mb-8">
-      <span class="w-1.5 h-1.5 rounded-full bg-violet-400 pulse-dot"></span>
-      <span class="text-xs font-medium text-violet-300">Powered by GPT-4o &amp; Claude — deploy your first agent in 5 min</span>
-    </div>
-
-    <!-- Headline -->
-    <h1 class="fade-up d1 text-5xl md:text-7xl font-black tracking-tight leading-[1.05] mb-6">
-      AI Automation<br/><span class="gradient-text">That Actually Works</span>
-    </h1>
-
-    <!-- Sub-headline -->
-    <p class="fade-up d2 text-lg md:text-xl text-slate-400 max-w-2xl mx-auto mb-10 leading-relaxed">
-      Nexara connects your apps, deploys AI agents, and automates your workflows — so your team stops doing busywork and starts building what matters.
-    </p>
-
-    <!-- CTAs -->
-    <div class="fade-up d3 flex flex-col sm:flex-row items-center justify-center gap-4 mb-5">
-      <a href="/login" class="btn-primary text-white font-semibold px-8 py-4 rounded-xl text-base w-full sm:w-auto cursor-pointer">
-        Start automating — it's free
-      </a>
-      <a href="/video" class="glass text-white font-semibold px-8 py-4 rounded-xl text-base w-full sm:w-auto cursor-pointer flex items-center justify-center gap-2">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/>
-          <path d="M10 8l6 4-6 4V8z" fill="currentColor"/>
-        </svg>
-        Watch the demo
-      </a>
-    </div>
-    <p class="fade-up d4 text-sm text-slate-400 mb-14">Already have an agent? <a href="/dashboard" class="text-violet-300 hover:text-violet-200 font-semibold cursor-pointer">Go to your dashboard &amp; customize it →</a></p>
-
-    <!-- Trust bar -->
-    <div class="fade-up d4">
-      <p class="text-xs text-slate-600 uppercase tracking-widest mb-4">Trusted by teams at</p>
-      <div class="flex items-center justify-center gap-8 flex-wrap opacity-30 grayscale select-none">
-        <span class="text-white font-bold text-lg">Stripe</span>
-        <span class="text-white font-bold text-lg">Notion</span>
-        <span class="text-white font-bold text-lg">Linear</span>
-        <span class="text-white font-bold text-lg">Vercel</span>
-        <span class="text-white font-bold text-lg">Figma</span>
+<!-- HERO -->
+<header id="top" class="pt-32 pb-20 md:pt-40 md:pb-28">
+  <div class="max-w-6xl mx-auto px-6 grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+    <div class="lg:col-span-6">
+      <div class="pill reveal" style="background:rgba(109,40,217,.08);color:var(--accent)">
+        <span style="width:7px;height:7px;border-radius:50%;background:var(--accent-2);display:inline-block"></span>
+        AI customer support
       </div>
-    </div>
-
-    <!-- Dashboard preview -->
-    <div class="fade-up d5 mt-16">
-      <div class="glass rounded-2xl p-1">
-        <div class="bg-gradient-to-br from-slate-900/80 to-slate-800/40 rounded-xl p-8">
-          <!-- Workflow nodes -->
-          <div class="flex items-center justify-center gap-3 flex-wrap">
-            <!-- Node -->
-            <div class="glass rounded-xl px-5 py-4 flex flex-col items-center gap-2 min-w-[110px]">
-              <div class="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                  <path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z" stroke="#60A5FA" stroke-width="1.5"/>
-                  <path d="M13 2v7h7" stroke="#60A5FA" stroke-width="1.5"/>
-                </svg>
-              </div>
-              <span class="text-xs text-slate-400 font-medium">Trigger</span>
-            </div>
-            <!-- Arrow -->
-            <svg width="32" height="12" viewBox="0 0 32 12" fill="none">
-              <path d="M0 6h28M24 2l6 4-6 4" stroke="url(#g1)" stroke-width="1.5" stroke-linecap="round"/>
-              <defs><linearGradient id="g1" x1="0" y1="0" x2="32" y2="0" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#7C3AED"/><stop offset="1" stop-color="#60A5FA"/>
-              </linearGradient></defs>
-            </svg>
-            <!-- AI Node -->
-            <div class="rounded-xl px-5 py-4 flex flex-col items-center gap-2 min-w-[120px]" style="background:rgba(124,58,237,0.12);border:1px solid rgba(167,139,250,0.35);">
-              <div class="w-10 h-10 rounded-lg bg-violet-500/25 flex items-center justify-center">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                  <path d="M12 2a10 10 0 100 20A10 10 0 0012 2z" stroke="#A78BFA" stroke-width="1.5"/>
-                  <path d="M8 12h8M8 8h5M8 16h3" stroke="#A78BFA" stroke-width="1.5" stroke-linecap="round"/>
-                </svg>
-              </div>
-              <span class="text-xs text-violet-300 font-semibold">AI Agent</span>
-              <span class="text-xs text-violet-400 pulse-dot">Running...</span>
-            </div>
-            <!-- Arrow -->
-            <svg width="32" height="12" viewBox="0 0 32 12" fill="none">
-              <path d="M0 6h28M24 2l6 4-6 4" stroke="url(#g2)" stroke-width="1.5" stroke-linecap="round"/>
-              <defs><linearGradient id="g2" x1="0" y1="0" x2="32" y2="0" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#60A5FA"/><stop offset="1" stop-color="#34D399"/>
-              </linearGradient></defs>
-            </svg>
-            <!-- Output node -->
-            <div class="glass rounded-xl px-5 py-4 flex flex-col items-center gap-2 min-w-[110px]">
-              <div class="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                  <path d="M9 12l2 2 4-4M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke="#34D399" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </div>
-              <span class="text-xs text-emerald-400 font-medium">Done</span>
-            </div>
-          </div>
-          <!-- Log line -->
-          <div class="mt-6 glass rounded-lg px-4 py-3 flex items-center gap-3 max-w-lg mx-auto">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0 pulse-dot"></span>
-            <span class="text-xs text-slate-400 font-mono">Processed 1,847 records · Saved 4.2 hrs · 0 errors</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ── STATS ── -->
-<section class="py-20">
-  <div class="max-w-6xl mx-auto px-6">
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-      <div><div class="text-4xl md:text-5xl font-black stat-text mb-2">10x</div><div class="text-slate-500 text-sm">Faster workflows</div></div>
-      <div><div class="text-4xl md:text-5xl font-black stat-text mb-2">5,000+</div><div class="text-slate-500 text-sm">Teams automated</div></div>
-      <div><div class="text-4xl md:text-5xl font-black stat-text mb-2">99.9%</div><div class="text-slate-500 text-sm">Uptime SLA</div></div>
-      <div><div class="text-4xl md:text-5xl font-black stat-text mb-2">200+</div><div class="text-slate-500 text-sm">Integrations</div></div>
-    </div>
-  </div>
-</section>
-
-<!-- ── FEATURES ── -->
-<section id="features" class="py-24 relative">
-  <div class="aurora-blob w-[450px] h-[450px] bg-violet-800 top-1/2 -right-24 opacity-10"></div>
-  <div class="max-w-6xl mx-auto px-6">
-    <div class="text-center mb-16">
-      <div class="inline-block bg-violet-500/10 border border-violet-500/20 rounded-full px-4 py-1.5 mb-4">
-        <span class="text-xs font-medium text-violet-400 uppercase tracking-widest">Features</span>
-      </div>
-      <h2 class="text-3xl md:text-5xl font-black tracking-tight mb-4">
-        Everything you need to<br/><span class="gradient-text">automate at scale</span>
-      </h2>
-      <p class="text-slate-400 max-w-xl mx-auto text-lg">
-        From simple task automation to complex multi-agent pipelines — Nexara handles it all.
+      <h1 class="reveal text-[42px] sm:text-[56px] lg:text-[64px] font-bold leading-[1.04] mt-6">
+        Your front desk,<br/><span class="accent">answered 24/7.</span>
+      </h1>
+      <p class="reveal text-[18px] md:text-[19px] mt-6 max-w-[30rem] leading-relaxed">
+        Nexara puts an AI assistant on your website that answers questions, books appointments, and captures leads, around the clock.
       </p>
+      <div class="reveal flex flex-col sm:flex-row gap-3 mt-8">
+        <a href="/login" class="btn btn-primary">Start free</a>
+        <a href="/video" class="btn btn-soft">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.6"/><path d="M10 8.5l6 3.5-6 3.5z" fill="currentColor"/></svg>
+          Watch the demo
+        </a>
+      </div>
+      <p class="reveal text-[14px] mt-6" style="color:var(--soft)">Already set up? <a href="/dashboard" class="accent font-semibold hover:underline">Go to your dashboard →</a></p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <!-- F1 -->
-      <div class="glass rounded-2xl p-6 cursor-default">
-        <div class="icon-wrap w-12 h-12 rounded-xl bg-violet-500/15 flex items-center justify-center mb-4">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="#A78BFA" stroke-width="1.5" stroke-linejoin="round"/>
-          </svg>
+    <div class="lg:col-span-6 reveal">
+      <div class="relative">
+        <div class="rounded-[26px] overflow-hidden soft-shadow border" style="border-color:var(--line)">
+          <img src="/cafe-hero.png" alt="A bright, welcoming small-business interior" class="w-full h-[420px] md:h-[500px] object-cover" loading="eager" />
         </div>
-        <h3 class="font-bold text-white text-lg mb-2">AI Workflow Builder</h3>
-        <p class="text-slate-400 text-sm leading-relaxed">Drag-and-drop builder with AI decision nodes, branching logic, loops, and error handling. Or describe your workflow in plain English and let AI build it for you.</p>
-      </div>
-      <!-- F2 -->
-      <div class="glass rounded-2xl p-6 cursor-default">
-        <div class="icon-wrap w-12 h-12 rounded-xl bg-blue-500/15 flex items-center justify-center mb-4">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-            <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" stroke="#60A5FA" stroke-width="1.5"/>
-            <path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12" stroke="#60A5FA" stroke-width="1.5" stroke-linecap="round"/>
-          </svg>
+        <!-- widget preview card -->
+        <div class="card soft-shadow absolute -bottom-6 -left-4 sm:-left-8 w-[270px] p-0 overflow-hidden">
+          <div class="px-4 py-3 text-white text-[14px] font-semibold" style="background:var(--accent-2)">The Pampered Paw</div>
+          <div class="p-3.5 space-y-2.5">
+            <div class="text-[13px] leading-snug px-3 py-2 rounded-xl rounded-tl-sm" style="background:#f4f3f1;color:var(--ink)">Hi! Are you open this Saturday?</div>
+            <div class="text-[13px] leading-snug px-3 py-2 rounded-xl rounded-tl-sm" style="background:#f4f3f1;color:var(--ink)">Yes, 10am to 6pm. Want me to book you in?</div>
+            <button class="w-full text-[13px] font-semibold py-2 rounded-xl text-white" style="background:var(--accent-2)">📅 Book appointment</button>
+          </div>
         </div>
-        <h3 class="font-bold text-white text-lg mb-2">Autonomous AI Agents</h3>
-        <p class="text-slate-400 text-sm leading-relaxed">Deploy agents that browse the web, write and run code, send emails, update CRMs, and take real-world action — 24/7, without human input.</p>
-      </div>
-      <!-- F3 -->
-      <div class="glass rounded-2xl p-6 cursor-default">
-        <div class="icon-wrap w-12 h-12 rounded-xl bg-emerald-500/15 flex items-center justify-center mb-4">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="3" stroke="#34D399" stroke-width="1.5"/>
-            <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12" stroke="#34D399" stroke-width="1.5" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <h3 class="font-bold text-white text-lg mb-2">200+ Integrations</h3>
-        <p class="text-slate-400 text-sm leading-relaxed">Pre-built connectors for Slack, Gmail, Notion, Salesforce, Jira, GitHub, HubSpot, and 200+ more. Universal API and webhooks for everything else.</p>
-      </div>
-      <!-- F4 -->
-      <div class="glass rounded-2xl p-6 cursor-default">
-        <div class="icon-wrap w-12 h-12 rounded-xl bg-amber-500/15 flex items-center justify-center mb-4">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#F59E0B" stroke-width="1.5" stroke-linejoin="round"/>
-            <path d="M9 12l2 2 4-4" stroke="#F59E0B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <h3 class="font-bold text-white text-lg mb-2">Enterprise Security</h3>
-        <p class="text-slate-400 text-sm leading-relaxed">SOC 2 Type II certified. End-to-end encryption, SSO/SAML, RBAC, full audit logs, and private cloud deployment options for regulated industries.</p>
-      </div>
-      <!-- F5 -->
-      <div class="glass rounded-2xl p-6 cursor-default">
-        <div class="icon-wrap w-12 h-12 rounded-xl bg-pink-500/15 flex items-center justify-center mb-4">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-            <path d="M18 20V10M12 20V4M6 20v-6" stroke="#EC4899" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <h3 class="font-bold text-white text-lg mb-2">Real-time Analytics</h3>
-        <p class="text-slate-400 text-sm leading-relaxed">Track every run, monitor AI costs, measure ROI, and get AI-powered recommendations to optimize your workflows over time.</p>
-      </div>
-      <!-- F6 -->
-      <div class="glass rounded-2xl p-6 cursor-default">
-        <div class="icon-wrap w-12 h-12 rounded-xl bg-cyan-500/15 flex items-center justify-center mb-4">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-            <path d="M16 18l6-6-6-6M8 6l-6 6 6 6" stroke="#06B6D4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <h3 class="font-bold text-white text-lg mb-2">No-Code + Full Code</h3>
-        <p class="text-slate-400 text-sm leading-relaxed">Non-technical teams get an intuitive drag-and-drop interface. Developers get a full SDK, REST API, custom code execution nodes, and Git sync.</p>
       </div>
     </div>
   </div>
-</section>
-
-<!-- ── HOW IT WORKS ── -->
-<section id="how-it-works" class="py-24 relative">
-  <div class="dot-pattern absolute inset-0 opacity-40 pointer-events-none"></div>
-  <div class="max-w-6xl mx-auto px-6 relative">
-    <div class="text-center mb-16">
-      <div class="inline-block bg-violet-500/10 border border-violet-500/20 rounded-full px-4 py-1.5 mb-4">
-        <span class="text-xs font-medium text-violet-400 uppercase tracking-widest">How it works</span>
-      </div>
-      <h2 class="text-3xl md:text-5xl font-black tracking-tight mb-4">
-        Set up in <span class="gradient-text">minutes</span>,<br/>save hours every day
-      </h2>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
-      <!-- Connector lines desktop -->
-      <div class="hidden md:block absolute top-7 left-[calc(33.33%+24px)] right-[calc(33.33%+24px)] h-px" style="background:linear-gradient(90deg,rgba(124,58,237,0.5),rgba(96,165,250,0.5),rgba(52,211,153,0.5))"></div>
-
-      <div class="text-center">
-        <div class="w-14 h-14 rounded-2xl bg-violet-500/20 border border-violet-500/30 flex items-center justify-center mx-auto mb-6 relative z-10">
-          <span class="text-violet-300 font-black text-xl">1</span>
-        </div>
-        <h3 class="font-bold text-white text-xl mb-3">Add your knowledge</h3>
-        <p class="text-slate-400 text-sm leading-relaxed">Paste your FAQs, pricing, hours, and policies — or import them straight from your website in one click. No training, no code.</p>
-      </div>
-
-      <div class="text-center">
-        <div class="w-14 h-14 rounded-2xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center mx-auto mb-6 relative z-10">
-          <span class="text-blue-300 font-black text-xl">2</span>
-        </div>
-        <h3 class="font-bold text-white text-xl mb-3">Drop in one snippet</h3>
-        <p class="text-slate-400 text-sm leading-relaxed">Copy your one-line script and paste it onto your site — just like adding Google Analytics. Your chat assistant goes live in seconds.</p>
-      </div>
-
-      <div class="text-center">
-        <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center mx-auto mb-6 relative z-10">
-          <span class="text-emerald-300 font-black text-xl">3</span>
-        </div>
-        <h3 class="font-bold text-white text-xl mb-3">It handles customers 24/7</h3>
-        <p class="text-slate-400 text-sm leading-relaxed">Your agent answers questions, books appointments, captures leads, and follows up by email — automatically, around the clock.</p>
-      </div>
-    </div>
+  <div class="max-w-6xl mx-auto px-6 mt-16 md:mt-24">
+    <p class="reveal text-[13px] text-center" style="color:#9b988f">Drops onto Wix, Squarespace, Shopify, WordPress, or any website in one line of code.</p>
   </div>
-</section>
+</header>
 
-<!-- ── TESTIMONIALS ── -->
-<section id="testimonials" class="py-24 relative">
-  <div class="aurora-blob w-[500px] h-[500px] bg-blue-800 -top-20 -left-24 opacity-10"></div>
+<!-- HOW IT WORKS -->
+<section id="how-it-works" class="py-20 md:py-28" style="background:var(--paper)">
   <div class="max-w-6xl mx-auto px-6">
-    <div class="text-center mb-16">
-      <div class="inline-block bg-violet-500/10 border border-violet-500/20 rounded-full px-4 py-1.5 mb-4">
-        <span class="text-xs font-medium text-violet-400 uppercase tracking-widest">Customers</span>
-      </div>
-      <h2 class="text-3xl md:text-5xl font-black tracking-tight">
-        What teams are <span class="gradient-text">saying</span>
-      </h2>
+    <div class="reveal max-w-2xl">
+      <h2 class="text-[32px] md:text-[46px] font-bold leading-[1.08]">Live in three steps.</h2>
+      <p class="text-[17px] mt-4">No training, no developers. If you can copy and paste, you can set it up.</p>
     </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <!-- Stars helper macro via inline SVG -->
-      <div class="glass rounded-2xl p-6">
-        <div class="flex gap-0.5 mb-4">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-        </div>
-        <p class="text-slate-300 text-sm leading-relaxed mb-6">"We automated our entire customer onboarding pipeline in one afternoon. What used to take our ops team 4 hours now runs automatically every morning without fail."</p>
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-full bg-violet-500/30 flex items-center justify-center text-violet-300 font-bold text-sm flex-shrink-0">SC</div>
-          <div>
-            <div class="text-white text-sm font-semibold">Sarah Chen</div>
-            <div class="text-slate-500 text-xs">Head of Operations, Finflow</div>
-          </div>
-        </div>
+    <div class="grid md:grid-cols-3 gap-6 mt-14">
+      <div class="reveal card p-7">
+        <div class="text-[13px] font-bold accent">01</div>
+        <h3 class="text-[20px] font-bold mt-3 ink">Add your knowledge</h3>
+        <p class="text-[15px] mt-2.5 leading-relaxed">Paste your FAQs, hours, and pricing, or import them straight from your website in one click.</p>
       </div>
-
-      <div class="glass rounded-2xl p-6">
-        <div class="flex gap-0.5 mb-4">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-        </div>
-        <p class="text-slate-300 text-sm leading-relaxed mb-6">"Our engineering team was skeptical of no-code tools, but the full SDK and code execution in Nexara won us over. We have complete control when we need it."</p>
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-full bg-blue-500/30 flex items-center justify-center text-blue-300 font-bold text-sm flex-shrink-0">MR</div>
-          <div>
-            <div class="text-white text-sm font-semibold">Marcus Rodriguez</div>
-            <div class="text-slate-500 text-xs">CTO, Buildwave</div>
-          </div>
-        </div>
+      <div class="reveal card p-7">
+        <div class="text-[13px] font-bold accent">02</div>
+        <h3 class="text-[20px] font-bold mt-3 ink">Drop in one snippet</h3>
+        <p class="text-[15px] mt-2.5 leading-relaxed">Copy one line of code onto your site, the same way you add Google Analytics. It goes live in seconds.</p>
       </div>
-
-      <div class="glass rounded-2xl p-6">
-        <div class="flex gap-0.5 mb-4">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-        </div>
-        <p class="text-slate-300 text-sm leading-relaxed mb-6">"Nexara's AI agents handle our lead enrichment, scoring, and routing 24/7. We tripled qualified pipeline without hiring a single additional person."</p>
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-full bg-emerald-500/30 flex items-center justify-center text-emerald-300 font-bold text-sm flex-shrink-0">AP</div>
-          <div>
-            <div class="text-white text-sm font-semibold">Aisha Patel</div>
-            <div class="text-slate-500 text-xs">VP Growth, NovaSell</div>
-          </div>
-        </div>
+      <div class="reveal card p-7">
+        <div class="text-[13px] font-bold accent">03</div>
+        <h3 class="text-[20px] font-bold mt-3 ink">It handles customers 24/7</h3>
+        <p class="text-[15px] mt-2.5 leading-relaxed">Your assistant answers questions, books appointments, captures leads, and follows up by email, automatically.</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ── PRICING ── -->
-<section id="pricing" class="py-24 relative">
+<!-- FEATURES (bento) -->
+<section id="features" class="py-20 md:py-28">
   <div class="max-w-6xl mx-auto px-6">
-    <div class="text-center mb-16">
-      <div class="inline-block bg-violet-500/10 border border-violet-500/20 rounded-full px-4 py-1.5 mb-4">
-        <span class="text-xs font-medium text-violet-400 uppercase tracking-widest">Pricing</span>
-      </div>
-      <h2 class="text-3xl md:text-5xl font-black tracking-tight mb-3">
-        Simple, <span class="gradient-text">transparent</span> pricing
-      </h2>
-      <p class="text-slate-400">Start free. Scale as you grow. No hidden fees.</p>
+    <div class="reveal max-w-2xl mb-12">
+      <h2 class="text-[32px] md:text-[46px] font-bold leading-[1.08]">One assistant, the whole front desk.</h2>
+      <p class="text-[17px] mt-4">Everything a small business needs a real person for, handled the moment a visitor lands on your site.</p>
     </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
-      <!-- Starter -->
-      <div class="glass rounded-2xl p-8">
-        <h3 class="text-lg font-bold text-white mb-1">Starter</h3>
-        <p class="text-slate-500 text-sm mb-6">For individuals and small teams getting started</p>
-        <div class="mb-6"><span class="text-4xl font-black text-white">$0</span><span class="text-slate-500 text-sm"> / month</span></div>
-        <ul class="space-y-3 mb-8 text-sm text-slate-300">
-          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>5 active workflows</li>
-          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>1,000 runs / month</li>
-          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>20+ integrations</li>
-          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Community support</li>
-        </ul>
-        <a href="/login" class="block text-center glass text-white font-semibold px-6 py-3 rounded-xl text-sm cursor-pointer">Get started free</a>
+    <div class="grid md:grid-cols-3 gap-5">
+      <!-- wide tile -->
+      <div class="reveal card md:col-span-2 p-8 flex flex-col justify-between" style="background:linear-gradient(135deg,rgba(109,40,217,.06),rgba(124,58,237,.02))">
+        <div>
+          <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:rgba(109,40,217,.12)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.3 8.4 8.4 0 0 1-3.8-.9L3 20l1.1-3.2A8.4 8.4 0 1 1 21 11.5z"/></svg>
+          </div>
+          <h3 class="text-[24px] font-bold mt-5 ink">Answers questions instantly</h3>
+          <p class="text-[15.5px] mt-3 leading-relaxed max-w-md">Trained only on what you give it, so it answers accurately and never makes things up. When it does not know, it offers to take the visitor's email.</p>
+        </div>
+        <div class="flex gap-2 mt-7 flex-wrap">
+          <span class="pill" style="background:#fff;border:1px solid var(--line);color:var(--soft)">Hours &amp; pricing</span>
+          <span class="pill" style="background:#fff;border:1px solid var(--line);color:var(--soft)">Policies</span>
+          <span class="pill" style="background:#fff;border:1px solid var(--line);color:var(--soft)">Products &amp; services</span>
+        </div>
       </div>
-
-      <!-- Pro -->
-      <div class="pricing-popular rounded-2xl p-8 relative">
-        <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 btn-primary text-white text-xs font-bold px-4 py-1.5 rounded-full whitespace-nowrap">Most Popular</div>
-        <h3 class="text-lg font-bold text-white mb-1">Pro</h3>
-        <p class="text-slate-400 text-sm mb-6">For growing teams that need real power</p>
-        <div class="mb-6"><span class="text-4xl font-black text-white">$49</span><span class="text-slate-400 text-sm"> / month</span></div>
-        <ul class="space-y-3 mb-8 text-sm text-slate-300">
-          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited workflows</li>
-          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>50,000 runs / month</li>
-          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>200+ integrations</li>
-          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>5 concurrent AI agents</li>
-          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Priority support + SLA</li>
-        </ul>
-        <a href="/login" class="block text-center btn-primary text-white font-semibold px-6 py-3 rounded-xl text-sm cursor-pointer">Start Pro free trial</a>
+      <!-- tall tile -->
+      <div class="reveal card p-8">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:rgba(109,40,217,.1)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg>
+        </div>
+        <h3 class="text-[20px] font-bold mt-5 ink">Books appointments</h3>
+        <p class="text-[15px] mt-2.5 leading-relaxed">Visitors pick a time right inside the chat. You both get a confirmation and a calendar invite.</p>
       </div>
-
-      <!-- Enterprise -->
-      <div class="glass rounded-2xl p-8">
-        <h3 class="text-lg font-bold text-white mb-1">Enterprise</h3>
-        <p class="text-slate-500 text-sm mb-6">For large orgs with custom needs and compliance requirements</p>
-        <div class="mb-6"><span class="text-4xl font-black text-white">Custom</span></div>
-        <ul class="space-y-3 mb-8 text-sm text-slate-300">
-          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited everything</li>
-          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Private cloud deploy</li>
-          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>SSO + SAML + SCIM</li>
-          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Dedicated CSM + SLA</li>
-        </ul>
-        <a href="mailto:grkucker@gmail.com?subject=Nexara%20Enterprise" class="block text-center glass text-white font-semibold px-6 py-3 rounded-xl text-sm cursor-pointer">Talk to sales</a>
+      <!-- three tiles -->
+      <div class="reveal card p-8">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:rgba(109,40,217,.1)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg>
+        </div>
+        <h3 class="text-[20px] font-bold mt-5 ink">Captures and follows up leads</h3>
+        <p class="text-[15px] mt-2.5 leading-relaxed">Grabs the visitor's email and sends an instant AI follow-up, so a missed message never becomes a lost sale.</p>
+      </div>
+      <div class="reveal card p-8">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:rgba(109,40,217,.1)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
+        </div>
+        <h3 class="text-[20px] font-bold mt-5 ink">Installs in one line</h3>
+        <p class="text-[15px] mt-2.5 leading-relaxed">One script tag, like adding Google Analytics. Works on every site builder, no plugins to wrangle.</p>
+      </div>
+      <div class="reveal card p-8">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:rgba(109,40,217,.1)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="12" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="13" r="2.5"/><path d="M12 22a10 10 0 1 1 8-4c-1 1.3-3 .6-4-.5"/></svg>
+        </div>
+        <h3 class="text-[20px] font-bold mt-5 ink">Looks like your brand</h3>
+        <p class="text-[15px] mt-2.5 leading-relaxed">Set the color, greeting, and quick actions. It blends into your site instead of sitting on top of it.</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ── CUSTOM WEBSITES ── -->
-<section id="websites" class="py-24 relative overflow-hidden">
-  <div class="aurora-blob w-[600px] h-[600px] bg-emerald-600 top-0 -right-40 opacity-10"></div>
-  <div class="max-w-5xl mx-auto px-6 relative z-10">
-    <div class="text-center mb-12">
-      <span class="text-xs font-medium text-emerald-400 uppercase tracking-widest">Done-for-you</span>
-      <h2 class="text-4xl md:text-5xl font-black tracking-tight mt-4">Need a website, <span class="gradient-text">not just a bot?</span></h2>
-      <p class="text-slate-400 text-lg mt-5 max-w-2xl mx-auto leading-relaxed">We hand-build a fast, modern site for your business — and your Nexara AI agent comes built in, answering customers from day one.</p>
+<!-- PRICING -->
+<section id="pricing" class="py-20 md:py-28" style="background:var(--paper)">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="reveal max-w-2xl mb-12">
+      <h2 class="text-[32px] md:text-[46px] font-bold leading-[1.08]">Start free. Scale when it pays for itself.</h2>
+      <p class="text-[17px] mt-4">No setup fees, no contracts. Cancel any time.</p>
     </div>
-    <div class="glass rounded-3xl p-8 md:p-12 grid md:grid-cols-2 gap-10 items-center">
-      <div>
-        <h3 class="text-2xl font-bold text-white mb-3">A site built around your business</h3>
-        <p class="text-slate-400 leading-relaxed mb-6">Tell us what you need, pay once, and we build it by hand — designed to your brand, mobile-ready, and set up to get found on Google. Optionally add the AI support agent and it's live the day your site launches.</p>
-        <a href="/websites" class="inline-block btn-primary text-white font-semibold px-7 py-3.5 rounded-xl text-sm cursor-pointer">Get a custom website →</a>
-      </div>
-      <div class="pricing-popular rounded-2xl p-8">
-        <h3 class="text-lg font-bold text-white mb-1">Custom Website</h3>
-        <div class="mb-6"><span class="text-4xl font-black text-white">$499</span><span class="text-slate-400 text-sm"> one-time</span></div>
-        <ul class="space-y-3 mb-2 text-sm text-slate-300">
-          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>1–3 pages, designed to your brand</li>
-          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Mobile-friendly &amp; fast-loading</li>
-          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Contact form + basic SEO</li>
-          <li class="flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Optional: AI support agent — $49/mo</li>
+    <div class="grid md:grid-cols-3 gap-5 items-stretch">
+      <div class="reveal card p-8 flex flex-col">
+        <h3 class="text-[18px] font-bold ink">Free</h3>
+        <div class="mt-3 mb-1"><span class="text-[40px] font-bold ink">$0</span><span class="text-[15px]" style="color:var(--soft)"> / month</span></div>
+        <p class="text-[14px] mb-6" style="color:var(--soft)">To try it on your site.</p>
+        <ul class="space-y-3 text-[15px] ink mb-8">
+          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>100 replies / month</li>
+          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Answers, bookings &amp; lead capture</li>
+          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>One-line install</li>
         </ul>
+        <a href="/login" class="btn btn-soft mt-auto w-full">Get started</a>
+      </div>
+
+      <div class="reveal p-8 flex flex-col rounded-[20px] relative" style="background:var(--ink);color:#e9e7e4">
+        <span class="pill absolute -top-3 left-8" style="background:var(--accent-2);color:#fff">Most popular</span>
+        <h3 class="text-[18px] font-bold text-white">Pro</h3>
+        <div class="mt-3 mb-1"><span class="text-[40px] font-bold text-white">$49</span><span class="text-[15px]" style="color:#a8a5b0"> / month</span></div>
+        <p class="text-[14px] mb-6" style="color:#a8a5b0">For a real, growing customer load.</p>
+        <ul class="space-y-3 text-[15px] mb-8" style="color:#e9e7e4">
+          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#a78bfa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>2,000 replies / month</li>
+          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#a78bfa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Everything in Free</li>
+          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#a78bfa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Instant lead follow-up emails</li>
+          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#a78bfa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Calendar sync &amp; priority support</li>
+        </ul>
+        <a href="/login" class="btn btn-primary mt-auto w-full">Start Pro</a>
+      </div>
+
+      <div class="reveal card p-8 flex flex-col">
+        <h3 class="text-[18px] font-bold ink">Business</h3>
+        <div class="mt-3 mb-1"><span class="text-[40px] font-bold ink">$99</span><span class="text-[15px]" style="color:var(--soft)"> / month</span></div>
+        <p class="text-[14px] mb-6" style="color:var(--soft)">High volume, fully white-labeled.</p>
+        <ul class="space-y-3 text-[15px] ink mb-8">
+          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>10,000 replies / month</li>
+          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Everything in Pro</li>
+          <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>No "Powered by Nexara" badge</li>
+        </ul>
+        <a href="/login" class="btn btn-soft mt-auto w-full">Choose Business</a>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ── FINAL CTA ── -->
-<section class="py-28 relative overflow-hidden">
-  <div class="aurora-blob w-[700px] h-[700px] bg-violet-700 -top-32 left-1/2 -translate-x-1/2 opacity-12"></div>
-  <div class="max-w-4xl mx-auto px-6 text-center relative z-10">
-    <h2 class="text-4xl md:text-6xl font-black tracking-tight mb-6">
-      Ready to automate<br/><span class="gradient-text">your business?</span>
-    </h2>
-    <p class="text-slate-400 text-lg mb-10 max-w-xl mx-auto leading-relaxed">
-      Join the waitlist to get early access to Nexara, or try the live agents right now — free, no credit card needed.
-    </p>
+<!-- CUSTOM WEBSITES -->
+<section id="websites" class="py-20 md:py-28">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="card overflow-hidden grid lg:grid-cols-2">
+      <div class="p-9 md:p-12 reveal">
+        <span class="pill" style="background:rgba(109,40,217,.08);color:var(--accent)">Done for you</span>
+        <h2 class="text-[30px] md:text-[40px] font-bold leading-[1.08] mt-5">Need the website too?</h2>
+        <p class="text-[17px] mt-4 leading-relaxed max-w-md">We hand-build a fast, modern site for your business, with the AI assistant built in and answering customers the day it launches.</p>
+        <a href="/websites" class="btn btn-primary mt-7">Get a custom website</a>
+      </div>
+      <div class="p-9 md:p-12 flex items-center reveal" style="background:var(--paper)">
+        <div class="w-full">
+          <div class="flex items-baseline gap-2"><span class="text-[44px] font-bold ink display">$499</span><span class="text-[15px]" style="color:var(--soft)">one-time</span></div>
+          <ul class="space-y-3 text-[15px] ink mt-6">
+            <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>1 to 3 pages, designed to your brand</li>
+            <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Mobile-friendly and fast-loading</li>
+            <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Contact form and basic SEO</li>
+            <li class="flex gap-2.5 items-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Optional AI assistant, $49/mo</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-    <!-- Waitlist form -->
-    <form id="waitlist-form" class="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-lg mx-auto">
-      <input
-        id="waitlist-email"
-        type="email"
-        required
-        placeholder="you@company.com"
-        class="w-full px-5 py-4 rounded-xl text-base bg-white/5 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-violet-400/50 transition-colors"
-      />
-      <button type="submit" id="waitlist-btn" class="btn-primary text-white font-semibold px-8 py-4 rounded-xl text-base cursor-pointer w-full sm:w-auto whitespace-nowrap">
-        Join waitlist
-      </button>
+<!-- FINAL CTA + WAITLIST -->
+<section class="py-20 md:py-28" style="background:var(--ink)">
+  <div class="max-w-3xl mx-auto px-6 text-center reveal">
+    <h2 class="text-[34px] md:text-[52px] font-bold leading-[1.06] text-white">Put it to work on your site today.</h2>
+    <p class="text-[17px] mt-5 max-w-xl mx-auto" style="color:#b3b0bb">Start free, or join the early list for product updates. No credit card to begin.</p>
+
+    <form id="waitlist-form" class="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-lg mx-auto mt-9">
+      <input id="waitlist-email" type="email" required placeholder="you@yourbusiness.com"
+        class="w-full px-5 py-3.5 rounded-xl text-[15px] outline-none"
+        style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#fff" />
+      <button type="submit" id="waitlist-btn" class="btn btn-primary w-full sm:w-auto">Join the list</button>
     </form>
-    <p id="waitlist-status" class="text-sm mt-4 h-5"></p>
+    <p id="waitlist-status" class="text-[14px] mt-4 h-5" style="color:#b3b0bb"></p>
 
-    <div class="flex items-center justify-center gap-4 mt-4">
-      <a href="/demo" target="_blank" class="text-violet-300 hover:text-violet-200 text-sm font-medium transition-colors cursor-pointer">
-        Or try the live demo now →
-      </a>
+    <div class="flex items-center justify-center gap-5 mt-3 text-[14px]">
+      <a href="/login" class="text-white font-semibold hover:underline">Start free →</a>
+      <a href="/video" style="color:#b3b0bb" class="hover:text-white transition-colors">Watch the demo</a>
+      <a href="/demo" target="_blank" style="color:#b3b0bb" class="hover:text-white transition-colors">Try it live</a>
     </div>
-    <p class="text-slate-600 text-xs mt-6">No credit card required · Free plan forever · Cancel anytime</p>
-
-    <script>
-      document.getElementById('waitlist-form').addEventListener('submit', async (e) => {
-        e.preventDefault()
-        const email = document.getElementById('waitlist-email').value
-        const btn = document.getElementById('waitlist-btn')
-        const status = document.getElementById('waitlist-status')
-        btn.disabled = true
-        btn.textContent = 'Joining...'
-        status.textContent = ''
-        status.className = 'text-sm mt-4 h-5'
-        try {
-          const res = await fetch('/api/waitlist', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email }),
-          })
-          const data = await res.json()
-          if (res.ok) {
-            status.textContent = "🎉 You're on the list! Check your inbox."
-            status.className = 'text-sm mt-4 h-5 text-emerald-400'
-            document.getElementById('waitlist-email').value = ''
-          } else {
-            status.textContent = data.error || 'Something went wrong. Try again.'
-            status.className = 'text-sm mt-4 h-5 text-red-400'
-          }
-        } catch (err) {
-          status.textContent = 'Network error. Please try again.'
-          status.className = 'text-sm mt-4 h-5 text-red-400'
-        } finally {
-          btn.disabled = false
-          btn.textContent = 'Join waitlist'
-        }
-      })
-    </script>
   </div>
 </section>
 
-<!-- ── FOOTER ── -->
-<footer class="border-t border-white/5 py-16">
+<!-- FOOTER -->
+<footer class="py-14" style="border-top:1px solid var(--line)">
   <div class="max-w-6xl mx-auto px-6">
-    <div class="grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
-      <!-- Brand -->
-      <div class="col-span-2">
-        <div class="flex items-center gap-2.5 mb-4">
-          <div class="w-8 h-8 rounded-lg btn-primary flex items-center justify-center flex-shrink-0">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="white"/>
-            </svg>
-          </div>
-          <span class="font-extrabold text-lg text-white">Nexara</span>
+    <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-10">
+      <div class="max-w-xs">
+        <a href="#top" class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-lg flex items-center justify-center" style="background:var(--accent-2)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="white"/></svg>
+          </span>
+          <span class="font-extrabold text-[17px] ink">Nexara</span>
+        </a>
+        <p class="text-[14px] mt-4 leading-relaxed">AI customer support and custom websites for small businesses.</p>
+      </div>
+      <div class="flex gap-16">
+        <div>
+          <h4 class="text-[13px] font-bold ink mb-4">Product</h4>
+          <ul class="space-y-2.5 text-[14px]">
+            <li><a href="#features" class="hover:text-[color:var(--ink)] transition-colors">Features</a></li>
+            <li><a href="#pricing" class="hover:text-[color:var(--ink)] transition-colors">Pricing</a></li>
+            <li><a href="/websites" class="hover:text-[color:var(--ink)] transition-colors">Custom websites</a></li>
+            <li><a href="/video" class="hover:text-[color:var(--ink)] transition-colors">Demo</a></li>
+          </ul>
         </div>
-        <p class="text-slate-500 text-sm leading-relaxed max-w-xs">AI automation for modern teams. Automate smarter. Scale faster.</p>
-      </div>
-      <!-- Product -->
-      <div>
-        <h4 class="text-white font-semibold text-sm mb-4">Product</h4>
-        <ul class="space-y-2.5">
-          <li><a href="#" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">Features</a></li>
-          <li><a href="#" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">Integrations</a></li>
-          <li><a href="#" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">Pricing</a></li>
-          <li><a href="/websites" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">Custom websites</a></li>
-          <li><a href="#" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">Changelog</a></li>
-        </ul>
-      </div>
-      <!-- Resources -->
-      <div>
-        <h4 class="text-white font-semibold text-sm mb-4">Resources</h4>
-        <ul class="space-y-2.5">
-          <li><a href="#" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">Documentation</a></li>
-          <li><a href="#" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">Blog</a></li>
-          <li><a href="#" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">Templates</a></li>
-          <li><a href="#" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">Community</a></li>
-        </ul>
-      </div>
-      <!-- Company -->
-      <div>
-        <h4 class="text-white font-semibold text-sm mb-4">Company</h4>
-        <ul class="space-y-2.5">
-          <li><a href="#" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">About</a></li>
-          <li><a href="#" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">Careers</a></li>
-          <li><a href="/privacy" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">Privacy</a></li>
-          <li><a href="/terms" class="text-slate-500 text-sm hover:text-slate-300 transition-colors cursor-pointer">Terms</a></li>
-        </ul>
+        <div>
+          <h4 class="text-[13px] font-bold ink mb-4">Company</h4>
+          <ul class="space-y-2.5 text-[14px]">
+            <li><a href="/dashboard" class="hover:text-[color:var(--ink)] transition-colors">Dashboard</a></li>
+            <li><a href="/privacy" class="hover:text-[color:var(--ink)] transition-colors">Privacy</a></li>
+            <li><a href="/terms" class="hover:text-[color:var(--ink)] transition-colors">Terms</a></li>
+          </ul>
+        </div>
       </div>
     </div>
-
-    <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-      <p class="text-slate-600 text-sm">© 2026 Nexara, Inc. All rights reserved.</p>
-      <div class="flex items-center gap-5">
-        <a href="#" class="text-slate-600 hover:text-slate-400 transition-colors cursor-pointer" aria-label="Twitter/X">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-        </a>
-        <a href="#" class="text-slate-600 hover:text-slate-400 transition-colors cursor-pointer" aria-label="LinkedIn">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-        </a>
-        <a href="#" class="text-slate-600 hover:text-slate-400 transition-colors cursor-pointer" aria-label="GitHub">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
-        </a>
-      </div>
-    </div>
+    <div class="mt-12 pt-6 text-[13px]" style="border-top:1px solid var(--line);color:#9b988f">© 2026 Nexara. All rights reserved.</div>
   </div>
 </footer>
 
+<script>
+  // nav background on scroll
+  var nav = document.getElementById('nav');
+  function onScroll(){ nav.classList.toggle('solid', window.scrollY > 24); }
+  onScroll(); window.addEventListener('scroll', onScroll, { passive:true });
+
+  // scroll reveal
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold:0.12 });
+  document.querySelectorAll('.reveal').forEach(function(el, i){ el.style.transitionDelay = (Math.min(i, 4) * 0.04) + 's'; io.observe(el); });
+
+  // waitlist form (unchanged behavior)
+  document.getElementById('waitlist-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var email = document.getElementById('waitlist-email').value;
+    var btn = document.getElementById('waitlist-btn');
+    var status = document.getElementById('waitlist-status');
+    btn.disabled = true; btn.textContent = 'Joining...'; status.textContent = '';
+    try {
+      var res = await fetch('/api/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email }) });
+      var data = await res.json();
+      if (res.ok) { status.style.color = '#86efac'; status.textContent = "You're on the list. Check your inbox."; document.getElementById('waitlist-email').value = ''; }
+      else { status.style.color = '#fca5a5'; status.textContent = data.error || 'Something went wrong. Try again.'; }
+    } catch (err) { status.style.color = '#fca5a5'; status.textContent = 'Network error. Please try again.'; }
+    finally { btn.disabled = false; btn.textContent = 'Join the list'; }
+  });
+</script>
 </body>
 </html>
